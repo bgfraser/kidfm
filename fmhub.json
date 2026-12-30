@@ -7,5 +7,6 @@
   "cheat": "https://bgfraser.github.io/kidfm/manual/",
   "image": "assets/kidfm/card.png",
   "color": "#FFC618",
-  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL, Sonic Pi sample set (assets/samples-cc0, as in SLOOP)"
+  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL, Sonic Pi sample set (assets/samples-cc0, as in SLOOP)",
+  "verify": "hub-2624891a"
 }
