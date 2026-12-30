@@ -2,6 +2,12 @@
 
 kidfm's versions. Each is SLOOP 2.8.5 with the kid mode on top; SLOOP's own history is in `README-SLOOP.md` and in the git log.
 
+## 1.0 (2026-12-31)
+
+- The firmware of 0.7 under a full version number: the two packages differ only in the version shown on the start screen. Installed over 0.7 on the test FM-1 with the browser installer.
+- The manual describes kidfm as it is, without the notes on which version brought what; that history is in this file.
+- The site's front page: a paragraph in *Installing* that had come out doubled in 0.7 is put right.
+
 ## 0.7 (2026-12-31)
 
 - kidfm has a package identity of its own, `FM-1_54336`, in place of SLOOP's `FM-1_900`, so installers and firmware directories can tell which of the two is on an FM-1. The number is K-I-D-F-M on a phone keypad, and long on purpose: every three-digit `FM-1_9NN` number falls in some other firmware's range on The Firmware Hub. Nothing changes in how it plays, saves or updates.

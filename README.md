@@ -41,11 +41,11 @@ The full manual is **[KIDFM.md](KIDFM.md)**, also on the [site](https://bgfraser
 
 ## Status
 
-kidfm is a young project by one parent for their own children. Version 0.6 was the first public release; 0.7 gives kidfm a package identity of its own.
+kidfm is a young project by one parent for their own children. Version 1.0 is the firmware of 0.7, the release that gave kidfm a package identity of its own, under a new version number; the two differ in nothing else.
 
 - It has been used on **one FM-1** (the older unit with the Puya P25Q80 flash chip), which has [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4. Versions 0.1 to 0.6 were installed there over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher).
 - Newer FM-1 units with the UC25HQ80 flash chip are supported by the SLOOP 2.8.5 code kidfm is built on, but kidfm itself has not been tried on one.
-- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On that FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. These runs used the page from a local copy, before 0.7 was published.
+- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On that FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. kidfm 1.0 was then installed over 0.7 the same way; the USB connection dropped once during that install as well, and pressing Install again finished it. These runs used local copies of the page, before each version was published.
 - **Leaving kidfm** was tried too: SLOOP 2.8.5 installed over it from [The Firmware Hub](https://thefirmwarehub.com/). The official V15 went on through m-bootloader's MIDI MODE; with kidfm running normally the install was refused, with nothing written (see *Going back and rescue*).
 - None of this has been tried on an FM-1 with the stock bootloader, or on a unit with the UC25HQ80 flash chip. If you install kidfm on one, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
 - The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer.
@@ -68,7 +68,7 @@ This is the route every kidfm version was installed by during development. On an
 
 ### With Python
 
-`python tools/fm1_install.py kidfm-0.7.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
+`python tools/fm1_install.py kidfm-1.0.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
 
 ### Going back and rescue
 
@@ -104,7 +104,7 @@ build/host/kid_sim build/host        # checks, and screenshots as build/host/kid
 
 `sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it. One of SLOOP 2.8.5's own tests, `tests/editor_fuzz.c`, does not compile (an undeclared `FL_JEDEC_OK`), in SLOOP's tree as in this one, so the script ends with `HOST TESTS FAILED` although every test that runs passes, the update loader's and the installers' among them.
 
-`python3 web/kidfm/make_site.py build/felucca.fwsc 0.7 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
+`python3 web/kidfm/make_site.py build/felucca.fwsc 1.0 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
 
 The firmware image is within a kilobyte of the size of the FM-1's application slot, so a new feature of any size has to make room first.
 
