@@ -45,7 +45,7 @@ kidfm is a young project by one parent for their own children. Version 0.6 is th
 
 - It has been used on **one FM-1** (the older unit with the Puya P25Q80 flash chip), where every version from 0.1 to 0.6 was installed over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher) and [m-bootloader](https://github.com/jvitkauskas/m-bootloader).
 - Newer FM-1 units with the UC25HQ80 flash chip are supported by the SLOOP 2.8.5 code kidfm is built on, but kidfm itself has not been tried on one.
-- The **browser installer** is SLOOP's own installer carrying kidfm's package. Its code is unchanged, and SLOOP's update-protocol tests pass against kidfm's package, but at the time of this release it has **not yet been run against a real FM-1 with a kidfm package**. If you are the first to use it, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
+- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. It has been run **once on a real unit**: after the 0.6 release it reinstalled kidfm 0.6 on that same FM-1 (which has m-bootloader 2.4), from Chrome on macOS, and finished in about 40 seconds. It has not been tried on an FM-1 with the stock bootloader, on one running the official firmware, Felucca or SLOOP, or on a unit with the UC25HQ80 flash chip. If you use it, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
 - The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer.
 
 ## Install
@@ -62,11 +62,11 @@ The page checks the package's SHA-256 before it offers to install it, and the up
 
 ### With M-Flasher and m-bootloader
 
-This is the route kidfm has actually been installed by. On an FM-1 that has m-bootloader, hold **PLAY** while switching on to start its MIDI MODE, open M-Flasher's web tool in Chrome, let it save a backup, choose **Install firmware…** and pick the `.fwsc` from the [release](https://github.com/bgfraser/kidfm/releases). It writes the firmware area only (0x04000–0x92FFF) and leaves the bootloader, the settings and the stored songs alone.
+This is the route every kidfm version was installed by during development. On an FM-1 that has m-bootloader, hold **PLAY** while switching on to start its MIDI MODE, open M-Flasher's web tool in Chrome, let it save a backup, choose **Install firmware…** and pick the `.fwsc` from the [release](https://github.com/bgfraser/kidfm/releases). It writes the firmware area only (0x04000–0x92FFF) and leaves the bootloader, the settings and the stored songs alone.
 
 ### With Python
 
-`python tools/fm1_install.py kidfm-0.6.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer and, like it, has not yet been tried with a kidfm package on a real unit.
+`python tools/fm1_install.py kidfm-0.6.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
 
 ### Going back and rescue
 

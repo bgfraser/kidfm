@@ -25,7 +25,7 @@ kidfm is a small project with one maintainer and one test device.
 
 - Every version has run on **one FM-1 with the older Puya P25Q80 flash chip**, installed over SLOOP 2.8 with M-Flasher and m-bootloader 2.4.
 - It has **not** been tried on the newer FM-1 units with the UC25HQ80 flash chip (kidfm inherits SLOOP 2.8.5's support for them), on the Fame MiniFM, or on any other hardware.
-- The browser installer is SLOOP's installer with kidfm's package in it. At the time of the 0.6 release it had not been run against a real FM-1 with a kidfm package.
+- The browser installer is SLOOP's installer with kidfm's package in it. It has been run once on a real unit: after the 0.6 release it reinstalled kidfm 0.6 on that same FM-1, which has m-bootloader 2.4, from Chrome on macOS. It has not been tried on an FM-1 with the stock bootloader, or on one running the official firmware, Felucca or SLOOP.
 - Much of kidfm's own code was written with an AI coding assistant and reviewed and tested by a person on a simulator and on the device. It has not had the years of use that the official firmware or SLOOP have had.
 
 Expect bugs. A bug can lose a song.
