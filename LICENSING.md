@@ -1,4 +1,12 @@
-# Felucca licensing
+# Licensing
+
+kidfm is a fork of SLOOP 2.8.5, which is based on Felucca. kidfm's own additions (`firmware/src/kid.c`, the changes
+marked `(kidfm)` in SLOOP's sources, `tests/kid_sim.c`, `web/kidfm/`, `KIDFM.md`, `DISCLAIMER.md`, `assets/kidfm/`) are
+Copyright (C) 2026 bgfraser and are licensed under `GPL-3.0-only`, like the code they extend. kidfm adds no samples, fonts or
+other third-party material of its own. Everything below is Felucca's and SLOOP's licensing text, unchanged, and applies to
+kidfm as it does to SLOOP.
+
+## Felucca licensing
 
 Felucca is free software. Its **code** is licensed under the GNU General Public License,
 version 3 only (`GPL-3.0-only`, full text in `LICENSE`). Its **assets** are not part of
