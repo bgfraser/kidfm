@@ -100,6 +100,8 @@ cc -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o build/host/kid_sim tests/
 build/host/kid_sim build/host        # checks, and screenshots as build/host/kid-*.ppm
 ```
 
+`sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it. One of SLOOP 2.8.5's own tests, `tests/editor_fuzz.c`, does not compile (an undeclared `FL_JEDEC_OK`), in SLOOP's tree as in this one, so the script ends with `HOST TESTS FAILED` although every test that runs passes, the update loader's and the installers' among them.
+
 `python3 web/kidfm/make_site.py build/felucca.fwsc 0.6 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
 
 The firmware image is within a kilobyte of the size of the FM-1's application slot, so a new feature of any size has to make room first.
