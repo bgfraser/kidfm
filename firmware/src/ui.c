@@ -3,7 +3,35 @@
 /* Felucca user interface. Four columns map to KNOB 1..4. Rendering is lazy:
  * every element remembers what it last drew and is redrawn only on change. */
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "SLOOP 2.8.5"  /* the beat machine firmware for the FM-1 (based on Felucca) */
+#define FELUCCA_VERSION "KIDFM 0.6"    /* (kidfm) a firmware for children, a fork of SLOOP 2.8.5 (based on Felucca) */
+#endif
+/* (kidfm) the kid mode (kid.c): a simple panel over SLOOP, which stays whole behind the grown-up menu. 0 builds
+ * SLOOP without it (the host tests of the SLOOP screens); felucca.c builds it in */
+#ifndef FELUCCA_KID
+#define FELUCCA_KID 0
+#endif
+#if FELUCCA_KID
+typedef struct {                             /* the grown-up menu's settings (kept in the settings' side record) */
+    uint8_t full;                            /* 0: powers on in kid mode, 1: in the full SLOOP */
+    uint8_t vol;                             /* MAX VOLUME: KID_VOL[] */
+    uint8_t notes;                           /* NOTES: 0 EASY (pentatonic), 1 MAJOR, 2 MINOR, 3 ALL (every key as it is) */
+    uint8_t key;                             /* KEY: the root, 0 = C .. 11 = B */
+    uint8_t bars;                            /* LOOP: 0 = 1 bar, 1 = 2 bars, 2 = 4 bars */
+    uint8_t magic_off;                       /* MAGIC: 1 = the pattern maker is off */
+    uint8_t stop;                            /* AUTO STOP: 0 = 5 minutes without a touch, 1 = 15, 2 = never */
+    uint8_t click;                           /* CLICK: 1 = the metronome while recording */
+    uint8_t pad[8];                          /* JAM PAD 1..8: its effect, counted on from the pad's own (0: that one) */
+} kid_cfg_t;
+static kid_cfg_t kid_cfg;
+static uint8_t kid_on;                       /* the kid mode runs (the panel is kid.c's) */
+static void kid_input(void);                 /* kid.c */
+static void kid_leds(void);
+static void kid_draw(void);
+static int kid_combo(void);
+static void kid_grown(void);
+static void kid_boot(void);
+static uint8_t kid_uboot;                    /* the grown-up menu asked for UPDATE MODE (main.c) */
+static uint32_t kid_pressed, kid_notes;      /* this pass's button and key edges (ui_input.c reads them once) */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);
@@ -893,7 +921,14 @@ typedef struct {
     uint32_t fmagic;
     uint16_t fav[FAV_N];
     uint32_t fcrc;
+#if FELUCCA_KID
+    uint32_t kmagic;                                 /* (kidfm) the grown-up menu's settings, a magic and a CRC of their own */
+    uint8_t kid[8];                                  /* (the first eight settings, as 0.1 wrote them) */
+    uint32_t kcrc;
+    uint8_t kpad[8];                                 /* (0.5) JAM's pads; a record of before: erased, so the pads' own */
+#endif
 } side_rec_t;
+#define KID_MAGIC 0x3144494Bu                       /* "KID1" */
 UI_SMALL static void side_fill(side_rec_t *r)                /* what the settings' side record holds now */
 {
     memset(r, 0, sizeof *r);
@@ -902,6 +937,12 @@ UI_SMALL static void side_fill(side_rec_t *r)                /* what the setting
     r->fmagic = FAVS_MAGIC;
     memcpy(r->fav, fav, sizeof fav);
     r->fcrc = st_crc32(&r->fmagic, 4u + sizeof r->fav);
+#if FELUCCA_KID
+    r->kmagic = KID_MAGIC;
+    memcpy(r->kid, &kid_cfg, 8);
+    memcpy(r->kpad, kid_cfg.pad, 8);
+    r->kcrc = st_crc32(&r->kmagic, 4u + sizeof r->kid);
+#endif
 }
 UI_SMALL static void side_take(side_rec_t *r)                /* a side record read back: what checks out (theme, favourites) */
 {
@@ -911,6 +952,13 @@ UI_SMALL static void side_take(side_rec_t *r)                /* a side record re
     }
     if (r->fmagic == FAVS_MAGIC && r->fcrc == st_crc32(&r->fmagic, 4u + sizeof r->fav))
         memcpy(fav, r->fav, sizeof fav);
+#if FELUCCA_KID
+    if (r->kmagic == KID_MAGIC && r->kcrc == st_crc32(&r->kmagic, 4u + sizeof r->kid))
+    {
+        memcpy(&kid_cfg, r->kid, 8);                 /* (none yet: all zero, the kid mode's defaults) */
+        memcpy(kid_cfg.pad, r->kpad, 8);             /* (checked in kid.c kid_cfg_fix) */
+    }
+#endif
 }
 /* the PRESETS list: the favourites, then every factory sound by kind, then the user presets */
 UI_SMALL static uint32_t preset_pos(uint32_t *total)

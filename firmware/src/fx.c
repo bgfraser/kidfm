@@ -1175,6 +1175,9 @@ static void texture_mix(int32_t *l, int32_t *r, uint32_t n)
         texture_reset(src);                             /* faded out: the new source from rest */
 }
 
+#if FELUCCA_KID
+static uint16_t kid_cap;                 /* (kidfm) the grown-up menu's MAX VOLUME, Q15; 0: no cap (kid.c sets it) */
+#endif
 static void mix_block(int32_t *out, uint32_t n)
 {
     uint32_t i, c1;
@@ -1252,6 +1255,13 @@ static void mix_block(int32_t *out, uint32_t n)
         for (i = 0; i < n; i++) {
             out[2u * i] = knee(ol[i]);
             out[2u * i + 1u] = knee(orr[i]);
+#if FELUCCA_KID
+            if (kid_cap) {                              /* (kidfm) MAX VOLUME: the output scaled after the limiter, so
+                                                         * MASTER all the way up is never louder than this */
+                out[2u * i] = (out[2u * i] * (int32_t)kid_cap) >> 15;
+                out[2u * i + 1u] = (out[2u * i + 1u] * (int32_t)kid_cap) >> 15;
+            }
+#endif
         }
         if (usb_full_now && !usb_was) {                 /* (a new recording: no old block in its delay) */
             memset(&lim_usb, 0, sizeof lim_usb);

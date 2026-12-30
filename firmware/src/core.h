@@ -108,6 +108,11 @@ enum {                          /* global parameters */
     G_COUNT
 };
 
+/* (kidfm) the kid mode (kid.c, ui.c): 0 builds SLOOP without it (the host tests); felucca.c builds it in */
+#ifndef FELUCCA_KID
+#define FELUCCA_KID 0
+#endif
+
 /* ----------------------------------------------------------- voices --- */
 typedef struct {
     uint8_t note, vel, gate, active;

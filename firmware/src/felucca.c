@@ -14,6 +14,9 @@
 #include "fm1_cpu1.h"      /* the second core (X0X): started in main.c, used by the render later */
 #include "felucca_tables.h"
 
+#ifndef FELUCCA_KID
+#define FELUCCA_KID 1            /* (kidfm) the kid mode (kid.c): the simple panel the FM-1 powers on in */
+#endif
 #include "libc.c"
 #include "lcd.c"
 #include "gfx.c"
@@ -199,4 +202,5 @@ static void ota_commit(const uint8_t *parm)
 #include "recovery.c"        /* early, polled USB updater; no synth or settings */
 #endif
 #include "splash.c"          /* SLOOP boot logo (build/gen/sloop_logo.h) */
+#include "kid.c"             /* (kidfm) the kid mode: its panel, screens, MAGIC patterns and the grown-up menu */
 #include "main.c"

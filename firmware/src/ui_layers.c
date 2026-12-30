@@ -46,6 +46,18 @@ UI_SMALL static void layers_init(void)
     ft_btn_mask = 1u << panel.btn[B_REC];
     ft_drop_mask = 1u << panel.btn[B_PLAY];
     ui.lock_par = P_ED_FLT;                             /* the lock parameter until a sound knob is turned */
+#if FELUCCA_KID
+    if (kid_on) {                                       /* (kidfm) the kid mode: no button is a layer or a ghost / hard
+                                                         * modifier for the audio ISR (the buttons are kid.c's); the
+                                                         * STEPS screen locks the keys into LY_STEP (ly_lock), whose
+                                                         * bit is no button's */
+        for (l = LY_FX; l < LY_COUNT; l++)
+            ly_bit[l] = 0;
+        ly_bit[LY_STEP] = 1u << 31;
+        ly_bit[LY_FX] = 1u << 30;                       /* (the JAM screen: the keys locked into LY_FX) */
+        dyn_bit[0] = dyn_bit[1] = 0;
+    }
+#endif
 }
 
 UI_SMALL static uint32_t key_of_white(uint32_t w) { return key_of_lane(w & 15u); }   /* white key w -> key index */

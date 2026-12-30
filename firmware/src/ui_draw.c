@@ -1075,6 +1075,14 @@ UI_SMALL static void ui_draw(void)
         if (!ui.msg_t)
             ui_message("ERASED");
     }
+#if FELUCCA_KID
+    if (kid_on) {                                       /* (kidfm) the kid mode's screens (kid.c) */
+        kid_draw();
+        ui_timers();
+        ui.force = 0;
+        return;
+    }
+#endif
     if (!ui.menu && (ui.layer != LY_PLAY || ui.hold_kind)) {   /* a layer held / a hold to confirm */
         if (ui.hold_kind)
             hold_screen_draw();

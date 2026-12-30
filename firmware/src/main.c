@@ -197,6 +197,9 @@ UI_SMALL static void felucca_init(void)
     layers_init();                            /* the panel's layer buttons for the keys (ui_layers.c) */
     go_home();
     ui.force = 1;
+#if FELUCCA_KID
+    kid_boot();                               /* (kidfm) the kid mode, unless the grown-up menu says MODE FULL (kid.c) */
+#endif
 }
 
 UI_SMALL static void fm1_main(void)
@@ -288,19 +291,34 @@ UI_SMALL static void fm1_main(void)
              * ghost / hard modifiers, held for a long time */
             static uint32_t t0, shown;
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
+#if FELUCCA_KID                                         /* (kidfm) not in kid mode (little hands hold anything), and not with
+                                                         * HOME held too (the grown-up menu's combination); the grown-up
+                                                         * menu has UPDATE MODE (kid_uboot) */
+            if (!kid_uboot && ((fm1_in.buttons & both) != both || song.playing || kid_on ||
+                               ((fm1_in.buttons >> panel.btn[B_HOME]) & 1u))) {
+#else
             if ((fm1_in.buttons & both) != both || song.playing) {
+#endif
                 if (shown)
                     ui_say("UPDATE MODE ", "CANCELLED");
                 shown = 0;
                 t0 = fm1_ms;
+#if FELUCCA_KID
+            } else if (!kid_uboot && fm1_ms - t0 > 2000u && fm1_ms - t0 <= 5000u) {
+#else
             } else if (fm1_ms - t0 > 2000u && fm1_ms - t0 <= 5000u) {
+#endif
                 uint32_t left = (5000u - (fm1_ms - t0) + 999u) / 1000u;
                 if (left != shown) {
                     char d[4] = {(char)('0' + left), '.', '.', 0};
                     ui_say("UPDATE MODE IN ", d);
                     shown = left;
                 }
+#if FELUCCA_KID
+            } else if (kid_uboot || fm1_ms - t0 > 5000u) {
+#else
             } else if (fm1_ms - t0 > 5000u) {
+#endif
                 fm1_audio_stop();
 #if FELUCCA_ARRANGER
                 persist_flush_now();                    /* (live sections, song, project: RAM-only so far) */

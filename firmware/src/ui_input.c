@@ -220,6 +220,12 @@ UI_SMALL static void ui_leds(void)
         led_pos_init();
         ready = 1;
     }
+#if FELUCCA_KID
+    if (kid_on) {                                  /* (kidfm) the kid mode's lights (kid.c) */
+        kid_leds();
+        return;
+    }
+#endif
     led_put(nl, panel.btn[ui.layer != LY_PLAY ? LAYER_BTN[ui.layer] : cur_btn()],
             ly_lock == LY_PLAY || ((fm1_ms / 300u) & 1u) != 0u || (fm1_in.buttons & ly_bit[ly_lock % LY_COUNT]) != 0u);   /* locked: blinks */
     led_put(nl, panel.btn[B_PLAY], play_led() || (song.playing && !song.rec && ft_on) ||
@@ -1117,6 +1123,20 @@ UI_SMALL static void ui_input(void)
     ml_poll();                                          /* MIDI LEARN: a CC came for the picked parameter (2.6) */
     page_fix();                                         /* (a page the track does not have: its neighbour, 2.6) */
     midi_entry();                                       /* (the STEP page's MIDI notes: read every frame, 2.6) */
+#if FELUCCA_KID
+    if (kid_combo() && !kid_on) {                       /* (kidfm) OCT- + OCT+ + HOME held: the grown-up menu (kid.c).
+                                                         * In SLOOP the three held are its alone: HOME opens no menu */
+        ui.home_t0 = 0;
+        return;
+    }
+    if (kid_on) {                                       /* the kid mode: the panel is kid.c's */
+        ui.home_t0 = 0;
+        kid_pressed = pressed;
+        kid_notes = notes;
+        kid_input();
+        return;
+    }
+#endif
     if (home == BT_HOLD) {                              /* HOME held: open the menu, or leave it */
         if (ui.menu) {
             menu_close();

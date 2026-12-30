@@ -83,6 +83,13 @@ run "after Felucca 1.4 / 1.5: INSERT, filter TYPE, ENV SYNC, LFO 2, drum mutes, 
 
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/ui_pages_test" tests/ui_pages_test.c -lm
 run "live UI: pages, layers (punch, steps, erase, roll, key, mix), holds, drums, REC, fuzz" "$OUT/ui_pages_test" "$OUT"
+# (kidfm) the kid mode (firmware/src/kid.c) on the same harness; with the sanitizers too when the compiler has them
+$CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/kid_sim" tests/kid_sim.c -lm
+run "kid mode: panel, STEPS, SONGS, MAGIC, the grown-up menu, the volume cap, fuzz" "$OUT/kid_sim" "$OUT"
+if ${CC_UB:-cc} -O1 -g -w -fsanitize=address,undefined -fno-sanitize=shift-base,signed-integer-overflow -fno-sanitize-recover=all \
+    -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/kid_sim_san" tests/kid_sim.c -lm 2>/dev/null; then
+    run "kid mode under ASan + UBSan" "$OUT/kid_sim_san" "$OUT"
+fi
 # no divide by 0 (the FM-1 runs with the div0 trap off, hal/fm1_irq.h: a real one would give a wrong value
 # silently): the UI fuzz, the sequencer, the projects and a minute of random live use, with UBSan
 UBSAN="${CC_UB:-cc} -O1 -w -fsanitize=integer-divide-by-zero -fno-sanitize-recover=integer-divide-by-zero -Ibuild/gen -Ifirmware/src -Ifirmware/hal"

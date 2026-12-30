@@ -1459,6 +1459,110 @@ static void ft_block(void)
     }
 }
 
+#if FELUCCA_KID
+/* (kidfm) KEEP: what was just played without REC, kept after the fact. Every note played is noted here (when, how
+ * long); kid.c asks (kid_keep: the loop's steps, for an empty track) and the last loop's worth of them, back from the
+ * last note, goes into the pattern of the track they were played on, as if REC had been on (over what is there; EDIT
+ * takes it back). Playing: on the steps they were heard on. Stopped: at the tempo set, the first note on step 1 (a bar
+ * of silence before a note: the phrase starts there), and the loop plays. Half a minute without a note: forgotten */
+#define KC_MAX 64u
+#define KC_STEP (BEAT_U / 4u)                         /* stopped: the clock's units in a 1/16 */
+typedef struct {
+    uint32_t t;                                       /* playing: its step (rec_target); stopped: kc_clk */
+    uint8_t note, vel, len, trk;                      /* (len: steps, 0 while the key is down) */
+} kc_ev_t;
+static kc_ev_t kc_ev[KC_MAX];
+static volatile uint8_t kc_n, kid_keep;
+static uint32_t kc_clk, kc_left;
+static uint8_t kc_play;
+static uint32_t kc_now(const track_t *t)
+{
+    uint32_t later;
+    return song.playing ? rec_target(t, &later) : kc_clk;
+}
+static void kc_note_on(const track_t *t, uint32_t note, uint32_t vel, uint32_t len)
+{
+    kc_ev_t *e;
+    uint32_t i;
+    if ((song.rec >> trk_index(t)) & 1u)
+        return;                                       /* (REC has it) */
+    if (kc_n >= KC_MAX)
+        for (kc_n = KC_MAX - 1u, i = 0; i < KC_MAX - 1u; i++)
+            kc_ev[i] = kc_ev[i + 1u];
+    e = &kc_ev[kc_n];
+    e->t = kc_now(t);
+    e->note = (uint8_t)note;
+    e->vel = (uint8_t)vel;
+    e->len = (uint8_t)len;
+    e->trk = (uint8_t)trk_index(t);
+    kc_n++;
+    kc_left = 30u * FS;
+}
+static void kc_note_off(const track_t *t, uint32_t note)
+{
+    uint32_t i = kc_n, u = song.playing ? 1u : KC_STEP, d;
+    while (i--)
+        if (kc_ev[i].note == note && kc_ev[i].trk == trk_index(t) && !kc_ev[i].len) {
+            d = (kc_now(t) - kc_ev[i].t + u / 2u) / u;
+            kc_ev[i].len = (uint8_t)(d < 1u ? 1u : d > 255u ? 255u : d);
+            return;
+        }
+}
+static void kc_block(uint32_t n)
+{
+    uint32_t u = song.playing ? 1u : KC_STEP, len, a, i, k, base;
+    if (!song.playing)
+        kc_clk += n * (uint32_t)song.g[G_BPM];
+    if ((uint8_t)(song.playing != 0) != kc_play || kc_left <= n) {
+        kc_play = (uint8_t)(song.playing != 0);       /* PLAY / STOP: another clock; or too long ago */
+        kc_n = 0;
+    }
+    kc_left -= kc_n ? n : 0u;
+    if (kid_keep && kc_n) {
+        const kc_ev_t *e = &kc_ev[kc_n - 1u];
+        track_t *t = &trk[e->trk % NTRK];
+        undo_mark(t, (undo_sess += 4u) | 3u);
+        if (track_empty(t)) {
+            t->p[P_SLEN] = (int16_t)kid_keep;
+            t->p[P_SDIV] = 2;                         /* 1/16 */
+        }
+        len = trk_len(t);
+        for (a = kc_n - 1u; a && kc_ev[a - 1u].trk == e->trk && (e->t - kc_ev[a - 1u].t) / u < len &&
+             (kc_play || kc_ev[a].t - kc_ev[a - 1u].t <= 16u * u); a--)
+            ;
+        base = kc_play ? 0u : kc_ev[a].t;
+        for (i = a; i < kc_n; i++) {                  /* the notes, to the nearest step */
+            uint32_t idx = (kc_ev[i].t - base + u / 2u) / u % len;
+            if (is_drum(t))
+                dstep_set(&t->dstep[idx], kc_ev[i].note & 15u, kc_ev[i].vel & 3u, 0);
+            else
+                step_add(t, idx, kc_ev[i].note, kc_ev[i].vel, vel_lvl(kc_ev[i].vel), 0);
+        }
+        for (i = a; i < kc_n && !is_drum(t); i++) {   /* their lengths, as a free take's (ft_close) */
+            uint32_t idx = (kc_ev[i].t - base + u / 2u) / u % len, steps = kc_ev[i].len;
+            uint8_t nn = kc_ev[i].note;
+            if (t->p[P_VOICE] == V_POLY) {
+                if (steps > 1u)
+                    span_set(t, idx, &nn, 1u, steps < len - idx ? steps : len - idx);
+                continue;
+            }
+            for (k = 1; k < steps && k < len; k++) {
+                step_t *s = &t->step[(idx + k) % len];
+                if (s->time == ST_NOTE && s->n)
+                    break;
+                memset(s, 0, sizeof *s);
+                s->time = ST_TIE;
+            }
+        }
+        t->seq_active = 1;
+        kc_n = 0;
+        if (!song.playing)
+            seq_start();                              /* stopped: this is its loop, from the top */
+    }
+    kid_keep = 0;
+}
+#endif
+
 /* ------------------------------------------------------------ erase --- */
 /* EDIT + key: that note / sound goes from the selected pattern. Playing: from the step playing and
  * every step the sequencer enters while the key is held (MPC style); stopped: from every step. */
@@ -1685,6 +1789,9 @@ static void arp_play(track_t *t, uint32_t n)
     seq_out_on(t, n, 100);
     if (((song.rec >> trk_index(t)) & 1u) && song.playing)
         rec_note(t, n, 100, 0, 0);
+#if FELUCCA_KID
+    kc_note_on(t, n, 100, 1);                     /* (KEEP: the ripple's notes too) */
+#endif
 }
 
 /* an arp step: the next note of the list by MODE, or (CHORD) the first 4 notes together, OCT octaves in turn. 1: it
@@ -1915,6 +2022,10 @@ static void input_on(track_t *t, uint32_t note, uint32_t vel)
     }
     if (ft_on && t == &trk[ft_trk % NTRK])
         ft_note_on(note, vel);
+#if FELUCCA_KID
+    if (!t->p[P_AMODE])
+        kc_note_on(t, note, vel, 0);
+#endif
     if (t->p[P_AMODE]) {
         arp_add(t, note);                         /* (the arp records the notes it plays) */
         return;
@@ -1956,6 +2067,9 @@ static void input_off_now(track_t *t, uint32_t note)
 {
     if (ft_on && t == &trk[ft_trk % NTRK])
         ft_note_off(note);
+#if FELUCCA_KID
+    kc_note_off(t, note);
+#endif
     rec_release(t, note);
     arp_remove(t, note);                            /* both: the note may have started in the */
     live_set(t, note, 0);
@@ -1973,6 +2087,10 @@ static void drum_input(uint32_t lane, uint32_t lvl, uint32_t rat, int rec)
     arm_start(t);
     if (ft_on && ft_trk == TRK_DRUM)
         ft_note_on(lane, lvl);
+#if FELUCCA_KID
+    if (rec)
+        kc_note_on(t, lane, lvl, 1);
+#endif
     if (rec && ((song.rec >> TRK_DRUM) & 1u) && song.playing)
         rec_hit(t, lane, lvl, rat);
     trk_note_on(t, LANE_NOTE[lane], lvl_vel(lvl, 100));
@@ -2193,6 +2311,12 @@ static void midi_fx(uint32_t note, int on)
     }
 }
 
+#if FELUCCA_KID
+/* (kidfm) the JAM screen (kid.c): the 27 keys are eight wide pads, left to right, each a punch-in effect held */
+static volatile uint8_t kid_jam;
+static uint8_t KID_JAM_FX[8];                 /* the eight pads' effects (kid.c kid_cfg_fix: the grown-up menu's) */
+#define KID_JAM_PAD(k) ((k) * 8u / 27u)
+#endif
 static void key_down(uint32_t k)
 {
     uint32_t layer = layer_now(), sel = song.sel % NTRK, i, mc;
@@ -2203,6 +2327,10 @@ static void key_down(uint32_t k)
     switch (layer) {
     case LY_FX: {                                     /* FX held: the keys pick a punch-in effect (white and black) */
         int32_t fx = punch_fx_of_key(k);
+#if FELUCCA_KID
+        if (kid_jam)
+            fx = KID_JAM_FX[KID_JAM_PAD(k)];
+#endif
         kb_kind[k] = KS_FX;
         if (fx >= 0 && fx < (int32_t)PUNCH_NFX) {
             punch.req = (int8_t)fx;
@@ -2403,10 +2531,36 @@ static void audition_block(void)
             trk_note_on(TDRUM, LANE_NOTE[l], lvl_vel((lv >> (2u * l)) & 3u, 100));
 }
 
+#if FELUCCA_KID
+/* (kidfm) the STEPS screen: a synth note heard as it is placed. kid.c asks (0x8000 | track << 8 | note); here, in the
+ * audio ISR, it starts and ends a fifth of a second later */
+static volatile uint16_t kid_aud;
+static void kid_aud_block(void)
+{
+    static uint8_t trk_i, note;
+    static uint16_t left;
+    uint32_t r = kid_aud;
+    if (r) {
+        kid_aud = 0;
+        if (left)
+            trk_note_off(&trk[trk_i], note);
+        trk_i = (uint8_t)((r >> 8) % NPART);
+        note = (uint8_t)(r & 127u);
+        trk_note_on(&trk[trk_i], note, 100);
+        left = (uint16_t)(FS / CTL / 5u);
+    } else if (left && !--left) {
+        trk_note_off(&trk[trk_i], note);
+    }
+}
+#endif
+
 static void keyboard_block(void)
 {
     uint32_t cur = fm1_in.notes, ch = cur ^ kb_prev, k, r;
     audition_block();
+#if FELUCCA_KID
+    kid_aud_block();
+#endif
     /* (2.7: MUTE mode stays when EDIT is let go, until a black key again: the mutes at hand, live; 2.6 went back to
      * erasing) */
     if (!(layer_buttons() & ly_bit[LY_ROLL]))         /* ARP up (and not locked): the rolls end (the keys stay silent) */
@@ -3331,6 +3485,9 @@ static void events_block(uint32_t n)
     adv = mclk_on() && song.playing ? mclk_adv(n) : n * (uint32_t)song.g[G_BPM];   /* (after a START) */
     clkout_block(n);                                  /* (2.7) CLK OUT */
     ft_block();
+#if FELUCCA_KID
+    kc_block(n);
+#endif
 #if FELUCCA_ARRANGER
     if (song.playing && arrangement_clock.running) {
         int scene = arr_next(&arrangement_clock, &arrangement, FS);

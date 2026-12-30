@@ -14,6 +14,9 @@ enum { PX_LOOP4, PX_LOOP8, PX_LOOP16, PX_LOOP32, PX_STUT, PX_REV, PX_STOP, PX_HA
        PX_LPF, PX_HPF, PX_TEL, PX_CRUSH, PX_DOWN, PX_GATE, PX_ECHO, PX_WOBBLE,
        /* the black keys, F#3 .. F#5 */
        PX_KLOW, PX_KMID, PX_KHIGH, PX_RWD, PX_OCT, PX_FLANGE, PX_PAN, PX_FREEZE, PX_LOOP8T, PX_MONO, PX_FADE };
+#if FELUCCA_KID
+static volatile uint8_t kid_jam;          /* (kidfm) the JAM screen is up (seq.c; kid.c kid_go) */
+#endif
 static const char *const PUNCH_NAME[PUNCH_NFX] = {
     "LOOP 4", "LOOP 8", "LOOP 16", "LOOP 32", "STUTTER", "REVERSE", "STOP", "HALF",
     "LOW", "HIGH", "PHONE", "CRUSH", "ALIAS", "GATE", "ECHO", "WOBBLE",
@@ -273,9 +276,17 @@ static void punch_process(int32_t *l, int32_t *r, uint32_t n)
         punch.gp = (song.playing ? clk_samples() : punch.t) % step;
     {   /* filter sweeps: per block */
         int32_t fx = punch.cur;
+#if FELUCCA_KID
+        if (kid_jam && (fx == PX_LPF || fx == PX_HPF)) {   /* (kidfm) JAM's DIVE and RISE: to the same ends, in four
+                                                            * beats of the tempo (SLOOP's own, below: about a third of
+                                                            * a second) */
+            uint32_t span = (fx == PX_LPF ? 93u : 39u) << 8, t4 = beat / 4u + 1u, t = punch.t / 16u;
+            punch.cut = (127 << 8) - (int32_t)(t < t4 ? span * t / t4 : span);
+        } else
+#endif
         if (fx == PX_LPF && punch.g > 0)
             punch.cut = punch.cut > (34 << 8) ? punch.cut - 96 : 34 << 8;   /* closes over ~1 s */
-        if (fx == PX_HPF && punch.g > 0)
+        else if (fx == PX_HPF && punch.g > 0)
             punch.cut = punch.cut > (88 << 8) ? punch.cut - 64 : 88 << 8;
         if (fx >= PX_KLOW && fx <= PX_KHIGH) {
             static tsvf_t klo, khi;                   /* the kills: 251 Hz, 2.44 kHz (Butterworth); made once */
