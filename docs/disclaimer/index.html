@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 bgfraser (kidfm). Built into docs/ by web/kidfm/make_site.py from DISCLAIMER.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kidfm: disclaimer</title>
+<meta name="description" content="The risks of installing kidfm, its lack of warranty, and what it does not promise for children.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icon.png">
+<style>/* SPDX-License-Identifier: GPL-3.0-only */
+/* kidfm's site. The palette is the FM-1 screen's under SLOOP and kidfm (the four track colours). */
+:root { --bg: #000; --fg: #f2f2f2; --dim: #9a9aa2; --tile: #16161a; --line: #2a2a30;
+        --blue: #287cff; --green: #1ecc70; --yellow: #ffc618; --orange: #ff621a; --red: #ff2c34; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.6 "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+header.bar { border-bottom: 1px solid var(--line); }
+header.bar .in { max-width: 960px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.mark { font: 700 22px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; text-decoration: none; }
+.mark i { font-style: normal; }
+.mark i:nth-child(1) { color: var(--blue); } .mark i:nth-child(2) { color: var(--green); }
+.mark i:nth-child(3) { color: var(--yellow); } .mark i:nth-child(4) { color: var(--orange); }
+nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+nav a { color: var(--dim); text-decoration: none; }
+nav a:hover, nav a[aria-current] { color: var(--fg); }
+.strip { display: flex; height: 4px; }
+.strip i { flex: 1; } .strip i:nth-child(1) { background: var(--blue); } .strip i:nth-child(2) { background: var(--green); }
+.strip i:nth-child(3) { background: var(--yellow); } .strip i:nth-child(4) { background: var(--orange); }
+main { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
+main.narrow { max-width: 720px; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.01em; }
+h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 14px; }
+h3 { font-size: 18px; margin: 32px 0 8px; }
+p { margin: 0 0 16px; }
+.lead { font-size: 20px; line-height: 1.45; color: #d8d8dc; max-width: 46em; }
+.kicker { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 8px; }
+.btn { display: inline-block; padding: 14px 22px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+       font-size: 14px; text-decoration: none; background: var(--tile); color: var(--fg); border: 1px solid var(--line); }
+.btn.go { background: var(--orange); color: #000; border-color: var(--orange); }
+.note { border-left: 4px solid var(--yellow); background: var(--tile); padding: 14px 18px; margin: 28px 0; }
+.note.red { border-left-color: var(--red); }
+.note p:last-child, .note ul:last-child { margin-bottom: 0; }
+.note b.h { display: block; margin-bottom: 4px; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 36px 0 0; }
+.shots img, .feat img { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 1px solid var(--line); }
+.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 8px; }
+.feat { background: var(--tile); padding: 16px 16px 6px; border-top: 3px solid var(--c, var(--line)); }
+.feat h3 { margin: 0 0 6px; font-size: 17px; color: var(--c, var(--fg)); }
+.feat p { font-size: 15px; color: #d0d0d6; }
+.feat img { margin: 0 0 12px; max-width: 240px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+ul, ol { padding-left: 1.3em; margin: 0 0 16px; }
+li { margin: 0 0 6px; }
+code, kbd { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--tile); padding: 1px 5px; }
+pre { background: var(--tile); padding: 12px 14px; overflow: auto; font-size: 13px; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 20px; font-size: 15px; display: block; overflow-x: auto; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+blockquote { margin: 0 0 16px; padding: 10px 16px; border-left: 4px solid var(--yellow); background: var(--tile); }
+blockquote p:last-child { margin: 0; }
+footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+footer .in { max-width: 960px; margin: 0 auto; padding: 24px 20px 40px; }
+footer p { margin: 0 0 8px; }
+/* the installer */
+label.ack { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0; cursor: pointer; }
+label.ack input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--orange); flex: none; }
+button#go { font: 600 16px/1 inherit; font-family: inherit; background: var(--orange); color: #000; border: 0;
+            padding: 18px 0; width: 100%; cursor: pointer; letter-spacing: .08em; text-transform: uppercase; }
+button#go:disabled { background: var(--tile); color: var(--dim); cursor: default; }
+progress { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin-top: 16px; border: 0; background: var(--tile); }
+progress::-webkit-progress-bar { background: var(--tile); }
+progress::-webkit-progress-value { background: var(--orange); }
+progress::-moz-progress-bar { background: var(--orange); }
+#status { margin-top: 14px; min-height: 1.6em; font-size: 18px; font-variant-numeric: tabular-nums; }
+#log { color: var(--dim); font-size: 11px; white-space: pre-wrap; margin-top: 12px; max-height: 180px; overflow: auto; background: none; padding: 0; }
+.facts { font-size: 13px; color: var(--dim); word-break: break-all; }
+details { margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+details > *:not(summary) { margin-top: 10px; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .shots { grid-template-columns: repeat(2, 1fr); } .feats { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .feats { grid-template-columns: 1fr; } nav { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="../" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a>
+    <a href="../install/">Install</a>
+    <a href="../manual/">Manual</a>
+    <a href="../disclaimer/" aria-current="page">Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main class="narrow">
+<h1 id="disclaimer">Disclaimer</h1>
+<p>Please read this before installing kidfm. It is short, and it matters more than usual because the device is likely to end up in a child's hands.</p>
+<h2 id="unofficial-firmware">Unofficial firmware</h2>
+<p>kidfm is independent, unofficial firmware for the M-VAVE FM-1. It is not made, endorsed, tested or supported by M-VAVE, by JieLi (who make the chip), by Hügelton Instruments (Felucca), or by the author of SLOOP. "M-VAVE" and "FM-1" are trademarks of their respective owners and are used here only to say which hardware the firmware runs on.</p>
+<p>kidfm is a fork of SLOOP 2.8.5. If something goes wrong with kidfm, it is kidfm's problem: please report it in <a href="https://github.com/bgfraser/kidfm/issues">this repository's issues</a> and do not ask SLOOP's or Felucca's authors for support.</p>
+<h2 id="no-warranty">No warranty</h2>
+<p>kidfm is free software under the GNU General Public License, version 3. As sections 15 and 16 of that licence say, it is provided <b>"as is", without warranty of any kind</b>, express or implied, including any warranty of merchantability or fitness for a particular purpose, and its authors and contributors are <b>not liable for any damage</b> that comes from using it or from being unable to use it. That includes a device that no longer works, lost songs and settings, and anything connected to the device.</p>
+<h2 id="installing-custom-firmware-is-at-your-own-risk">Installing custom firmware is at your own risk</h2>
+<ul>
+<li><b>It can leave an FM-1 unable to start.</b> An install that is interrupted, a package that does not suit a hardware revision, a faulty cable or a bug can all do this. kidfm keeps SLOOP's rescue paths (the update mode resumes an interrupted install; holding OCT− at power-on opens USB RESCUE), but if those fail, recovery needs the chip's USB download mode and a tool such as <a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a>, or dedicated hardware such as an <a href="https://github.com/kurogedelic/FM-1-transporter">FM-1-transporter</a>. You may not be able to recover it.</li>
+<li><b>It may affect your warranty</b> and your right to return the unit. Check with the seller before you install anything if that matters to you.</li>
+<li><b>Back up first.</b> Songs, samples and presets made under the official firmware cannot be read by kidfm, and the official firmware cannot read kidfm's. A full flash backup taken with M-Flasher before the first install is the only exact way back.</li>
+<li><b>Only install on an FM-1.</b> The installer refuses other devices it recognises, but nothing can make that check perfect.</li>
+</ul>
+<h2 id="what-has-and-has-not-been-tested">What has and has not been tested</h2>
+<p>kidfm is a small project with one maintainer and one test device.</p>
+<ul>
+<li>Every version has run on <b>one FM-1 with the older Puya P25Q80 flash chip</b>, installed over SLOOP 2.8 with M-Flasher and m-bootloader 2.4.</li>
+<li>It has <b>not</b> been tried on the newer FM-1 units with the UC25HQ80 flash chip (kidfm inherits SLOOP 2.8.5's support for them), on the Fame MiniFM, or on any other hardware.</li>
+<li>The browser installer is SLOOP's installer with kidfm's package in it. At the time of the 0.6 release it had not been run against a real FM-1 with a kidfm package.</li>
+<li>Much of kidfm's own code was written with an AI coding assistant and reviewed and tested by a person on a simulator and on the device. It has not had the years of use that the official firmware or SLOOP have had.</li>
+</ul>
+<p>Expect bugs. A bug can lose a song.</p>
+<h2 id="children">Children</h2>
+<p>kidfm changes what the buttons, keys and screen of an FM-1 do. It does not change the hardware, and it makes no claim about the safety of that hardware for children.</p>
+<ul>
+<li><b>The FM-1 is not a toy.</b> It is an electronic musical instrument sold for general use. This project has not assessed it against any toy-safety standard and knows of no such assessment, and it may have parts small enough to be a hazard for very young children. Decide for yourself whether it suits your child's age, and supervise young children.</li>
+<li><b>MAX VOLUME is not hearing protection.</b> The grown-ups menu can cap the level the firmware sends to the FM-1's output. That is a convenience, not a certified limiter: how loud it actually is depends on the headphones or speakers, on anything plugged in between, and on recordings played through other paths. Children's hearing is damaged more easily than adults'. Choose volume-limited headphones made for children, check the level with your own ears first, and keep sessions short.</li>
+<li><b>The grown-up lock is a deterrent, not a barrier.</b> A three-button hold keeps small hands out of the settings by accident. A curious child can learn it.</li>
+<li><b>Use a safe power source.</b> The FM-1 is powered over USB; use a good cable and a reputable charger or computer port, as you would with any device a child handles.</li>
+</ul>
+<h2 id="sounds-names-and-data">Sounds, names and data</h2>
+<p>The sounds and effects are SLOOP's and Felucca's; their licences are in <a href="https://github.com/bgfraser/kidfm/blob/main/LICENSING.md">LICENSING.md</a>. Drum-kit and sound names describe styles and are not products.</p>
+<p>kidfm collects nothing. The firmware has no network connection and never enables the chip's radio, and the installer page talks only to the FM-1 over USB; it sends no data about you or your device anywhere.</p>
+<h2 id="going-back">Going back</h2>
+<p>You can return to SLOOP or to the official firmware at any time; see <a href="https://github.com/bgfraser/kidfm/blob/main/README.md#going-back-and-rescue">Going back and rescue</a>.</p>
+</main>
+
+<footer><div class="in">
+  <p>kidfm 0.6 · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>M-VAVE and FM-1 are trademarks of their respective owners. kidfm is independent firmware and is not affiliated with, endorsed by or supported by M-VAVE, JieLi, Hügelton Instruments or the authors of SLOOP.</p>
+</div></footer>
+</body>
+</html>

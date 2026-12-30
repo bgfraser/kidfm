@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 bgfraser (kidfm). Built into docs/ by web/kidfm/make_site.py from {{SOURCE}}. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icon.png">
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="../" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a>
+    <a href="../install/">Install</a>
+    <a href="../manual/"{{CUR_MANUAL}}>Manual</a>
+    <a href="../disclaimer/"{{CUR_DISCLAIMER}}>Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main class="narrow">
+{{CONTENT}}
+</main>
+
+<footer><div class="in">
+  <p>kidfm {{VERSION}} · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>M-VAVE and FM-1 are trademarks of their respective owners. kidfm is independent firmware and is not affiliated with, endorsed by or supported by M-VAVE, JieLi, Hügelton Instruments or the authors of SLOOP.</p>
+</div></footer>
+</body>
+</html>

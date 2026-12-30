@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 bgfraser (kidfm). Built into docs/ by web/kidfm/make_site.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kidfm: an FM-1 groovebox for kids</title>
+<meta name="description" content="kidfm is free, unofficial firmware that turns the M-VAVE FM-1 into a simple groovebox for children: four tracks, one-press looping, no wrong notes, with the full SLOOP behind a grown-up lock.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="./" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="./" aria-current="page">Home</a>
+    <a href="install/">Install</a>
+    <a href="manual/">Manual</a>
+    <a href="disclaimer/">Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main>
+  <p class="kicker">Firmware for the M-VAVE FM-1 · version {{VERSION}}</p>
+  <h1>A groovebox a child can play.</h1>
+  <p class="lead">kidfm switches the FM-1 on in a kid mode where every button does one obvious thing and every key sounds right. Four coloured tracks, one button to record a loop, a MAGIC button for when ideas run out, and big hold-a-key effects for jamming. The whole SLOOP groovebox is still inside, behind a combination only a grown-up holds.</p>
+  <div class="cta">
+    <a class="btn go" href="install/">Install kidfm</a>
+    <a class="btn" href="manual/">Read the manual</a>
+    <a class="btn" href="https://github.com/bgfraser/kidfm">Source on GitHub</a>
+  </div>
+
+  <div class="note red">
+    <p><b class="h">Unofficial firmware, at your own risk</b>
+    kidfm is not made, endorsed or supported by M-VAVE and comes with no warranty. Installing custom firmware can leave an FM-1 unable to start, and the FM-1 itself is a musical instrument, not a certified toy. Please read the <a href="disclaimer/">disclaimer</a> first.</p>
+  </div>
+
+  <div class="shots">
+    <img src="img/tracks.png" width="480" height="480" alt="The tracks screen: four numbered, coloured tracks with their loops and four dials for loud, tone, echo and space">
+    <img src="img/steps.png" width="480" height="480" alt="The STEPS screen: a sixteen-step grid with a drum pattern">
+    <img src="img/jam.png" width="480" height="480" alt="The JAM screen: eight effect pads with RISE held">
+    <img src="img/songs.png" width="480" height="480" alt="The SONGS screen: four slots, two of them saved">
+  </div>
+
+  <h2>What a child gets</h2>
+  <div class="feats">
+    <div class="feat" style="--c: var(--blue)"><h3>Four tracks</h3><p>Bass, chords, tune and drums, each a colour and a number. Press a track to pick it, press it again to switch it off.</p></div>
+    <div class="feat" style="--c: var(--green)"><h3>One-press looping</h3><p>Press REC and play. The first note starts the loop; press REC again and it keeps going round.</p></div>
+    <div class="feat" style="--c: var(--yellow)"><h3>No wrong notes</h3><p>Every key is snapped to a scale, pentatonic unless a grown-up chooses another, so anything played fits.</p></div>
+    <div class="feat" style="--c: var(--orange)"><h3>KEEP</h3><p>Nobody has to press record first. Play something good, hold SAVE, and what was just played becomes the loop.</p></div>
+    <div class="feat" style="--c: var(--blue)"><h3>MAGIC</h3><p>One button makes up a beat, a bass line, chords or a tune that fits what is already there. Hold it for a whole new song.</p></div>
+    <div class="feat" style="--c: var(--green)"><h3>STEPS</h3><p>A grid of the bar. Black keys pick a drum or a note, white keys place it, and the lit keys show the pattern.</p></div>
+    <div class="feat" style="--c: var(--yellow)"><h3>JAM</h3><p>The keyboard becomes eight wide pads: REPEAT, STUTTER, REVERSE, DIVE, RISE, ECHO, ROBOT and SQUEAK. Hold one and the whole band goes through it, in time.</p></div>
+    <div class="feat" style="--c: var(--orange)"><h3>SONGS</h3><p>Four slots on the track buttons: press to play, hold to save. Work in progress is kept by itself.</p></div>
+    <div class="feat" style="--c: var(--blue)"><h3>Oops</h3><p>EDIT undoes the last thing, even a cleared track. Holds that clear or overwrite show a bar filling first, so nothing is lost by a slip.</p></div>
+  </div>
+
+  <h2>What a grown-up gets</h2>
+  <div class="two">
+    <div>
+      <p>Hold <b>OCT− + OCT+ + HOME</b> for three seconds and a menu opens that small hands will not find by accident:</p>
+      <ul>
+        <li><b>MAX VOLUME</b>, a ceiling on how loud the FM-1 plays (a convenience, not hearing protection: see the <a href="disclaimer/#children">disclaimer</a>).</li>
+        <li><b>NOTES and KEY</b>, the scale everything is locked to.</li>
+        <li><b>LOOP</b>, one, two or four bars.</li>
+        <li><b>MAGIC</b> on or off, for children who should make every note themselves.</li>
+        <li><b>AUTO STOP</b>, so a loop left running does not play all afternoon.</li>
+        <li><b>JAM PAD 1 to 8</b>, any of SLOOP's 27 punch-in effects on any pad.</li>
+        <li><b>MODE</b>, to switch to the full SLOOP and back.</li>
+      </ul>
+      <p>Songs made in kid mode are ordinary SLOOP projects, so a grown-up can open one in the full groovebox, work on it, and hand it back.</p>
+    </div>
+    <div class="feat"><img src="img/grown-ups.png" width="480" height="480" alt="The grown-ups menu: mode, max volume, notes, key, loop, magic, auto stop, click and the JAM pads"></div>
+  </div>
+
+  <h2>Installing</h2>
+  <p>You need an FM-1, a USB data cable plugged straight into a computer, and Chrome or Edge. The <a href="install/">installer page</a> does the rest in the browser: it checks the firmware package, asks you to confirm that you understand the risks, and writes it over USB. Your FM-1 can go back to SLOOP or to the official firmware afterwards.</p>
+  <p>kidfm has so far been installed on one FM-1, through <a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a> and m-bootloader. The browser installer is SLOOP's own, carrying kidfm's package, and had not been tried on a real unit when version {{VERSION}} was released. The <a href="install/">installer page</a> and the <a href="https://github.com/bgfraser/kidfm#install">README</a> describe both routes and the ways back.</p>
+  <p class="facts">Package: <a href="firmware/{{PKG_NAME}}">{{PKG_NAME}}</a> · SHA-256 {{SHA256}}</p>
+
+  <h2>Standing on other people's work</h2>
+  <p>kidfm is a thin layer over <a href="https://github.com/isod89/sloop-fm1">SLOOP</a> 2.8.5 by isod89, which is itself based on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita of Hügelton Instruments. The sequencer, the sounds, the effects, the installer and nearly everything you hear are theirs. kidfm adds the kid mode on top, and it is free software under the same licence, GPL-3.0. Please send questions about kidfm to <a href="https://github.com/bgfraser/kidfm/issues">kidfm's issues</a>, not to them.</p>
+</main>
+
+<footer><div class="in">
+  <p>kidfm {{VERSION}} · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>M-VAVE and FM-1 are trademarks of their respective owners. kidfm is independent firmware and is not affiliated with, endorsed by or supported by M-VAVE, JieLi, Hügelton Instruments or the authors of SLOOP.</p>
+  <p>Screen font: Terminus (Dimitar Toshkov Zhekov, SIL OFL 1.1). Samples: Versilian Studios VSCO-2 Community Edition and VCSL, and Sonic Pi (CC0 1.0). This site uses no cookies, analytics or third-party scripts.</p>
+</div></footer>
+</body>
+</html>

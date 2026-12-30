@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 bgfraser (kidfm). Built into docs/ by web/kidfm/make_site.py from KIDFM.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The kidfm manual</title>
+<meta name="description" content="Every control and screen of kidfm, the kid-friendly firmware for the M-VAVE FM-1.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icon.png">
+<style>/* SPDX-License-Identifier: GPL-3.0-only */
+/* kidfm's site. The palette is the FM-1 screen's under SLOOP and kidfm (the four track colours). */
+:root { --bg: #000; --fg: #f2f2f2; --dim: #9a9aa2; --tile: #16161a; --line: #2a2a30;
+        --blue: #287cff; --green: #1ecc70; --yellow: #ffc618; --orange: #ff621a; --red: #ff2c34; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 16px/1.6 "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+header.bar { border-bottom: 1px solid var(--line); }
+header.bar .in { max-width: 960px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.mark { font: 700 22px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; text-decoration: none; }
+.mark i { font-style: normal; }
+.mark i:nth-child(1) { color: var(--blue); } .mark i:nth-child(2) { color: var(--green); }
+.mark i:nth-child(3) { color: var(--yellow); } .mark i:nth-child(4) { color: var(--orange); }
+nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+nav a { color: var(--dim); text-decoration: none; }
+nav a:hover, nav a[aria-current] { color: var(--fg); }
+.strip { display: flex; height: 4px; }
+.strip i { flex: 1; } .strip i:nth-child(1) { background: var(--blue); } .strip i:nth-child(2) { background: var(--green); }
+.strip i:nth-child(3) { background: var(--yellow); } .strip i:nth-child(4) { background: var(--orange); }
+main { max-width: 960px; margin: 0 auto; padding: 40px 20px 64px; }
+main.narrow { max-width: 720px; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.01em; }
+h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 14px; }
+h3 { font-size: 18px; margin: 32px 0 8px; }
+p { margin: 0 0 16px; }
+.lead { font-size: 20px; line-height: 1.45; color: #d8d8dc; max-width: 46em; }
+.kicker { font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 0 0 10px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 8px; }
+.btn { display: inline-block; padding: 14px 22px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+       font-size: 14px; text-decoration: none; background: var(--tile); color: var(--fg); border: 1px solid var(--line); }
+.btn.go { background: var(--orange); color: #000; border-color: var(--orange); }
+.note { border-left: 4px solid var(--yellow); background: var(--tile); padding: 14px 18px; margin: 28px 0; }
+.note.red { border-left-color: var(--red); }
+.note p:last-child, .note ul:last-child { margin-bottom: 0; }
+.note b.h { display: block; margin-bottom: 4px; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 36px 0 0; }
+.shots img, .feat img { width: 100%; height: auto; display: block; image-rendering: pixelated; border: 1px solid var(--line); }
+.feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 8px; }
+.feat { background: var(--tile); padding: 16px 16px 6px; border-top: 3px solid var(--c, var(--line)); }
+.feat h3 { margin: 0 0 6px; font-size: 17px; color: var(--c, var(--fg)); }
+.feat p { font-size: 15px; color: #d0d0d6; }
+.feat img { margin: 0 0 12px; max-width: 240px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+ul, ol { padding-left: 1.3em; margin: 0 0 16px; }
+li { margin: 0 0 6px; }
+code, kbd { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--tile); padding: 1px 5px; }
+pre { background: var(--tile); padding: 12px 14px; overflow: auto; font-size: 13px; }
+pre code { background: none; padding: 0; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 20px; font-size: 15px; display: block; overflow-x: auto; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+blockquote { margin: 0 0 16px; padding: 10px 16px; border-left: 4px solid var(--yellow); background: var(--tile); }
+blockquote p:last-child { margin: 0; }
+footer { border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+footer .in { max-width: 960px; margin: 0 auto; padding: 24px 20px 40px; }
+footer p { margin: 0 0 8px; }
+/* the installer */
+label.ack { display: flex; gap: 12px; align-items: flex-start; margin: 18px 0; cursor: pointer; }
+label.ack input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--orange); flex: none; }
+button#go { font: 600 16px/1 inherit; font-family: inherit; background: var(--orange); color: #000; border: 0;
+            padding: 18px 0; width: 100%; cursor: pointer; letter-spacing: .08em; text-transform: uppercase; }
+button#go:disabled { background: var(--tile); color: var(--dim); cursor: default; }
+progress { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin-top: 16px; border: 0; background: var(--tile); }
+progress::-webkit-progress-bar { background: var(--tile); }
+progress::-webkit-progress-value { background: var(--orange); }
+progress::-moz-progress-bar { background: var(--orange); }
+#status { margin-top: 14px; min-height: 1.6em; font-size: 18px; font-variant-numeric: tabular-nums; }
+#log { color: var(--dim); font-size: 11px; white-space: pre-wrap; margin-top: 12px; max-height: 180px; overflow: auto; background: none; padding: 0; }
+.facts { font-size: 13px; color: var(--dim); word-break: break-all; }
+details { margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+details > *:not(summary) { margin-top: 10px; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) { .shots { grid-template-columns: repeat(2, 1fr); } .feats { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .feats { grid-template-columns: 1fr; } nav { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="../" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a>
+    <a href="../install/">Install</a>
+    <a href="../manual/" aria-current="page">Manual</a>
+    <a href="../disclaimer/">Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main class="narrow">
+<h1 id="kidfm">kidfm</h1>
+<p>kidfm is a firmware for the M-VAVE FM-1 made for children. It is a fork of <a href="https://github.com/isod89/sloop-fm1">SLOOP</a> 2.8.5 (itself based on <a href="https://github.com/hugelton/Felucca">Felucca</a>), and it keeps all of SLOOP inside: the FM-1 simply powers on in a <i>kid mode</i> where every button does one obvious thing, every key sounds right, and the deeper machine is out of reach until a grown-up asks for it with a three-button combination.</p>
+<p>Licence: GPL-3.0-only, as SLOOP and Felucca. No warranty; custom firmware is installed at your own risk (see <code>DISCLAIMER.md</code>).</p>
+<h2 id="what-a-child-sees">What a child sees</h2>
+<p>The screen shows four tracks, each a colour and a number: <b>1 bass</b>, <b>2 chords</b>, <b>3 tune</b> and <b>4 drums</b>. The row of squares under each name is the loop that track plays. The keys always play the track that is picked, and they are locked to a scale, so there are no wrong notes.</p>
+<table>
+<thead><tr><th>Control</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><b>FX · SEL · ENV · LFO</b></td><td>Tracks 1 to 4. Press one to pick it; press it again to turn it off or back on.</td></tr>
+<tr><td><b>PLAY</b></td><td>Start and stop.</td></tr>
+<tr><td><b>REC</b></td><td>Record what you play into the loop. If nothing is playing, the first note you play starts the loop. Press again to stop recording. <b>Hold</b> it to clear the track.</td></tr>
+<tr><td><b>EDIT</b></td><td>Oops: undo the last thing (press again to bring it back).</td></tr>
+<tr><td><b>GLO</b></td><td><b>MAGIC</b>: makes up a pattern for the track picked. <b>Hold</b> it for a whole new song.</td></tr>
+<tr><td><b>SEQ</b></td><td>The STEPS screen (below).</td></tr>
+<tr><td><b>SAVE</b></td><td>The SONGS screen (below). <b>Hold</b> it to KEEP what you just played (below).</td></tr>
+<tr><td><b>ARP</b></td><td>The JAM screen (below). <b>Hold</b> it for ripple: the notes you hold play one after another.</td></tr>
+<tr><td><b>HOME</b></td><td>Back to the tracks. On the tracks screen it silences every note.</td></tr>
+<tr><td><b>OCT− · OCT+</b></td><td>One octave down or up.</td></tr>
+<tr><td><b>SELECT</b> knob</td><td>Tempo (60 to 180).</td></tr>
+<tr><td><b>ALGORITHM</b> knob</td><td>The family of sounds: bass, keys, bells, lead, strum, soft, fun. On the drum track it jumps five kits.</td></tr>
+<tr><td><b>PRESETS</b> knob</td><td>The next sound in the family (eight each), or the next drum kit.</td></tr>
+<tr><td><b>KNOB 1 to 4</b></td><td>Loud, tone, echo, space for the track picked.</td></tr>
+<tr><td><b>MASTER</b></td><td>Volume, up to the limit a grown-up has set.</td></tr>
+</tbody></table>
+<p>Holding a button that also has a "hold" action shows a bar filling up; letting go before it is full does the ordinary press instead, so nothing is cleared or overwritten by accident.</p>
+<h3 id="steps">STEPS</h3>
+<p>SEQ opens a grid of the bar: sixteen steps across, eleven rows up. A <b>black key</b> picks a row and plays it, so you hear what you are about to place: on the drum track the rows are kick, snare, clap, hat, open hat, rim, two toms, crash, shaker and cowbell, and on the other tracks they are eleven notes of the scale. A <b>white key</b> puts the row's sound on that step, or takes it off again, and the lit white keys always show the row's pattern. OCT− and OCT+ move between bars when the loop is longer than one. EDIT undoes everything placed since the screen was opened.</p>
+<h3 id="songs">SONGS</h3>
+<p>SAVE opens four song slots on the track buttons. Press a slot to play that song (while playing it switches in time, on the next bar); <b>hold</b> a slot to save into it, which stops the music for a moment so that the song is written to the FM-1's memory straight away. Holding REC on this screen starts an empty song. The song in progress is also kept by itself whenever the FM-1 is stopped and quiet, and kidfm stops by itself after five minutes without a touch so that this happens even when a child walks away with the loop running.</p>
+<h3 id="keep">KEEP</h3>
+<p>Nobody has to press REC before playing something good. From 0.4 kidfm quietly remembers the notes played on the keys while REC is off, and holding <b>SAVE</b> on the tracks screen until the KEEP IT bar is full puts the last loop's worth of them into the loop, on the track they were played on, exactly as if REC had been on. SAVE glows faintly while there is something to keep.</p>
+<p>If the loop is playing, the notes land on the steps where they were heard, on top of whatever that track already plays. If nothing is playing, the first note becomes the start of the loop, the rest follow at the tempo on the screen, and the loop starts playing straight away; when there was a pause of a bar or more, only what came after the pause is kept, so a few stray notes from earlier do not come along. EDIT takes a KEEP back like anything else, and holding REC still clears the track for a fresh start.</p>
+<p>What is remembered is the most recent 64 notes, and it is forgotten after half a minute without a note, when PLAY starts or stops the music, and once it has been kept. Notes that REC recorded are already in the loop, so they are not remembered a second time. The JAM pads and the STEPS screen are not notes, and are not remembered either.</p>
+<h3 id="jam">JAM</h3>
+<p>ARP opens JAM, for playing with a loop once it is going (from 0.3). The keys stop being notes and become eight wide pads, left to right across the keyboard as the screen shows them: REPEAT, STUTTER, REVERSE, DIVE, RISE, ECHO, ROBOT and SQUEAK. DIVE and RISE are the two filter sweeps, one sinking into a dark muffle and the other thinning out upwards (from 0.5; before that those two pads were REWIND and STOP). Held down, each takes four beats of the tempo to get all the way there and then stays, so a slower song gets a slower sweep (from 0.6; in FULL SLOOP the same two effects keep SLOOP's own quick sweep of about a third of a second). Hold any key of a pad and the whole band goes through that effect, in time with the music; let go and the music comes back exactly where it would have been. Every other pad glows on the keys so the eight can be told apart, and the one held lights up.</p>
+<p>On this screen the four track buttons switch the players off and on with a single press, and <b>KNOB 1</b> is WHOOSH, a filter over everything: left makes it dark and muffled, right thin and bright. SELECT is still the tempo. Nothing in JAM changes the song: REC, MAGIC and the sound knobs do nothing here, and the WHOOSH is taken off again when you leave. HOME or ARP goes back to the tracks.</p>
+<p>A grown-up can put any of SLOOP's 27 punch-in effects on any pad, with the JAM PAD lines of the menu below. The screen shows them under short names of kidfm's own; this is which is which, with the eight a new unit starts with in bold:</p>
+<table>
+<thead><tr><th>On the pad</th><th>SLOOP's name</th><th></th><th>On the pad</th><th>SLOOP's name</th><th></th><th>On the pad</th><th>SLOOP's name</th></tr></thead>
+<tbody>
+<tr><td>AGAIN</td><td>LOOP 4</td><td></td><td><b>RISE</b></td><td>HIGH</td><td></td><td>NO HIGH</td><td>KILL HIGH</td></tr>
+<tr><td><b>REPEAT</b></td><td>LOOP 8</td><td></td><td>PHONE</td><td>PHONE</td><td></td><td>REWIND</td><td>REWIND</td></tr>
+<tr><td><b>STUTTER</b></td><td>LOOP 16</td><td></td><td><b>ROBOT</b></td><td>CRUSH</td><td></td><td><b>SQUEAK</b></td><td>OCT UP</td></tr>
+<tr><td>BUZZ</td><td>LOOP 32</td><td></td><td>CRUNCH</td><td>ALIAS</td><td></td><td>JET</td><td>FLANGER</td></tr>
+<tr><td>JITTER</td><td>STUTTER</td><td></td><td>CHOP</td><td>GATE</td><td></td><td>SPIN</td><td>AUTO-PAN</td></tr>
+<tr><td><b>REVERSE</b></td><td>REVERSE</td><td></td><td><b>ECHO</b></td><td>ECHO</td><td></td><td>FREEZE</td><td>FREEZE</td></tr>
+<tr><td>STOP</td><td>STOP</td><td></td><td>WOBBLE</td><td>WOBBLE</td><td></td><td>GALLOP</td><td>LOOP 8T</td></tr>
+<tr><td>SLOW</td><td>HALF</td><td></td><td>NO BASS</td><td>KILL LOW</td><td></td><td>MONO</td><td>MONO</td></tr>
+<tr><td><b>DIVE</b></td><td>LOW</td><td></td><td>NO MID</td><td>KILL MID</td><td></td><td>FADE</td><td>FADE OUT</td></tr>
+</tbody></table>
+<p>In FULL SLOOP the whole set is on the keys as ever, with FX held.</p>
+<h3 id="magic">MAGIC</h3>
+<p>MAGIC writes a pattern that suits the track: a drum beat with an occasional fill, a bass line, chords, or a tune. The three melodic tracks follow the same chords: if the bass or the chords are already there, the new part listens to them, otherwise a progression is picked at random. Everything stays in the key and scale chosen in the grown-up menu, and EDIT undoes it. It can be turned off for children who should make every note themselves.</p>
+<h2 id="for-grown-ups">For grown-ups</h2>
+<p>Hold <b>OCT− + OCT+ + HOME</b> together for three seconds (a countdown shows). SELECT moves between the lines (there are more than fit, so the list scrolls), KNOB 1 changes the value, HOME leaves. The same combination works from the full SLOOP, where the three buttons do nothing else while they are held, and SLOOP's own MENU (HOME held) also has a last section, KIDFM, whose GROWN-UPS MENU row opens it with OCT+ (from 0.2).</p>
+<table>
+<thead><tr><th>Setting</th><th>Values</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>MODE</td><td>KID · FULL SLOOP</td><td>What the FM-1 runs now and powers on in. FULL SLOOP is the complete groovebox, as documented in <code>README-SLOOP.md</code>, <code>GUIDE.md</code> and <code>SLOOP.md</code>.</td></tr>
+<tr><td>MAX VOLUME</td><td>70% · 50% · 35% · 100%</td><td>A ceiling applied after the limiter, so MASTER fully up is never louder than this. It holds in SLOOP too.</td></tr>
+<tr><td>NOTES</td><td>EASY · EASY MINOR · MAJOR · MINOR · ALL</td><td>The scale every key is snapped to: pentatonic, minor pentatonic, major, minor, or no lock.</td></tr>
+<tr><td>KEY</td><td>C to B</td><td>The root of that scale and of what MAGIC writes.</td></tr>
+<tr><td>LOOP</td><td>2 BARS · 4 BARS · 1 BAR</td><td>The length of new songs and of MAGIC's patterns.</td></tr>
+<tr><td>MAGIC</td><td>ON · OFF</td><td></td></tr>
+<tr><td>AUTO STOP</td><td>5 MIN · 15 MIN · OFF</td><td></td></tr>
+<tr><td>CLICK</td><td>OFF · ON</td><td>A metronome while recording.</td></tr>
+<tr><td>JAM PAD 1 to 8</td><td>any of the 27 effects</td><td>The effect on each pad of the JAM screen, left to right (from 0.5). KNOB 1 steps through all 27 in a ring, starting from the pad's own.</td></tr>
+<tr><td>UPDATE MODE</td><td>press REC</td><td>Restarts into the chip's update mode (what OCT− + OCT+ held for five seconds does in SLOOP). In kid mode that two-button combination does nothing.</td></tr>
+</tbody></table>
+<p>The settings are stored with SLOOP's own settings and survive power-off. A song made in kid mode is an ordinary SLOOP project: switch MODE to FULL SLOOP to edit it in depth, and back again to hand it over.</p>
+<p>What stays as in SLOOP, because the rescue paths live there: holding <b>OCT−</b> alone while switching on opens USB RESCUE, holding <b>OCT− + OCT+</b> while switching on starts the button calibration, the web editor and the installers find the FM-1 as before (its USB name and package identity are unchanged), and updates over USB work in either mode.</p>
+<h2 id="building-and-installing">Building and installing</h2>
+<p>See <code>BUILDING.md</code>. <code>sh build.sh</code> produces <code>build/felucca.fwsc</code>, a package in SLOOP's format with SLOOP's identity, which SLOOP's own installers take: the browser installer on kidfm's site is SLOOP's page with this package in it, and <code>tools/fm1_install.py</code> is the same thing on the command line. The route every version from 0.1 to 0.6 was installed by on a real unit (over SLOOP 2.8, with m-bootloader 2.4) is M-Flasher's web tool: start the FM-1 in m-bootloader's MIDI MODE (hold PLAY while switching on), serve M-Flasher's <code>web</code> folder on localhost, open it in Chrome, save a backup, then choose <b>Install firmware…</b> and this package. That writes only the firmware area (0x04000–0x92FFF) and leaves the bootloader, the settings and the stored songs alone, so going back is a matter of installing SLOOP's package the same way or restoring the backup. The image is close to the size of the application slot (about 0.8 KB free at 0.6), which is why the boot logo is text and why new features have to be paid for.</p>
+<p><code>tests/kid_sim.c</code> runs the kid mode on a computer, on the same harness as SLOOP's UI tests: it checks the panel, STEPS, SONGS, four hundred MAGIC songs in every key and scale, the grown-up menu and the volume ceiling, then thirty thousand frames of random button mashing, and writes screenshots of every screen to <code>build/host/kid-*.ppm</code>. <code>tests/run_tests.sh</code> runs it with the rest of SLOOP's suite.</p>
+<h2 id="what-changed-from-sloop-2-8-5">What changed from SLOOP 2.8.5</h2>
+<p>The kid mode is one new file, <code>firmware/src/kid.c</code>, compiled in by <code>FELUCCA_KID</code> (on in the firmware, off in SLOOP's own host tests, which therefore run unchanged). The hooks into SLOOP are small and marked <code>(kidfm)</code>: <code>ui_input.c</code> and <code>ui_draw.c</code> hand the panel and the screen to it, <code>ui_layers.c</code> hides the buttons from the audio interrupt while it runs, <code>seq.c</code> plays the note a STEPS row is given, gives JAM's pads their effects and notes down what is played for KEEP (beside SLOOP's free take, whose way of laying notes onto steps it follows), <code>punch.c</code> times the two filter sweeps to four beats while JAM is up, <code>fx.c</code> applies MAX VOLUME, <code>ui.c</code> and <code>project.c</code> keep its settings in the settings' side record, <code>main.c</code> starts it and guards the update combination, and <code>splash.c</code> and the ABOUT page carry the name. The boot loader, the rescue, the storage formats and the audio engines are untouched. Outside the firmware, kidfm has its own front page (<code>README.md</code>, with SLOOP's kept as <code>README-SLOOP.md</code>), its disclaimer and changelog, and its site in <code>docs/</code>, built by <code>web/kidfm/make_site.py</code>: the installer there is SLOOP's (<code>web/index_pkg.html</code>, <code>web/fm1ota.js</code>, <code>web/fm1pkg.js</code>) with kidfm's texts around its unchanged update logic, in place of SLOOP's built site and web editor, which are not published from this repository.</p>
+<p>kidfm stays on SLOOP 2.8.5 on purpose. Its author's work has moved to SLOOP 3 (<code>isod89/sloop3-fm1</code>), a rewrite from scratch that was still a public beta at the end of 2026, with its own toolchain, installer and package format and next to no room left in its firmware area; 2.8.5 has had no release since November 2026 but is the stable one. The kid mode's design (screens, gestures, the generator) does not depend on SLOOP 2's internals and can be carried over once SLOOP 3 is stable.</p>
+</main>
+
+<footer><div class="in">
+  <p>kidfm 0.6 · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>M-VAVE and FM-1 are trademarks of their respective owners. kidfm is independent firmware and is not affiliated with, endorsed by or supported by M-VAVE, JieLi, Hügelton Instruments or the authors of SLOOP.</p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments (Felucca's installer)
+     and isod89 (SLOOP's installer, web/index_pkg.html, which this page is derived from).
+     Changes for kidfm, Copyright (C) 2026 bgfraser: kidfm's texts and layout, the acknowledgement that the
+     Install button waits for, English only, no service worker and no editor. The update logic (the script
+     below from "const sayK" on, and the two libraries inlined at LIB: web/fm1pkg.js, web/fm1ota.js) is
+     SLOOP's, unchanged. Built into docs/install/ by web/kidfm/make_site.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install kidfm on an M-VAVE FM-1</title>
+<meta name="description" content="Install the kidfm firmware on an M-VAVE FM-1 from the browser, over USB.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icon.png">
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="../" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a>
+    <a href="./" aria-current="page">Install</a>
+    <a href="../manual/">Manual</a>
+    <a href="../disclaimer/">Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main class="narrow">
+  <p class="kicker">Firmware for the M-VAVE FM-1</p>
+  <h1>Install kidfm {{VERSION}}</h1>
+  <p class="lead">This page writes kidfm to an FM-1 over USB, from the browser. Nothing is downloaded to your computer and nothing is sent anywhere: the page talks only to the FM-1.</p>
+
+  <div class="note red">
+    <p><b class="h">Read this first</b></p>
+    <ul>
+      <li><b>This is unofficial firmware and you install it at your own risk.</b> It is not made, endorsed or supported by M-VAVE, and it has no warranty. A failed install can leave an FM-1 unable to start, and recovering it may need extra tools or hardware.</li>
+      <li><b>It replaces the firmware on the FM-1.</b> Songs, samples and presets made under the official firmware will not open in kidfm. If the FM-1 already runs SLOOP, its songs, samples, presets and settings stay.</li>
+      <li><b>This installer has not yet been tried on a real FM-1 with a kidfm package.</b> It is SLOOP's installer with kidfm's package in it, and kidfm's package passes SLOOP's update tests, but kidfm itself has only been installed through M-Flasher and m-bootloader so far, on one FM-1.</li>
+      <li><b>If your FM-1 has m-bootloader installed, do not use this page.</b> That combination is untested; install the package with M-Flasher instead (below).</li>
+      <li><b>The FM-1 is a musical instrument, not a certified toy,</b> and kidfm's volume ceiling is not hearing protection.</li>
+    </ul>
+    <p>The full text is in the <a href="../disclaimer/">disclaimer</a>.</p>
+  </div>
+
+  <h2>Before you start</h2>
+  <ol>
+    <li>Use <b>Chrome or Edge</b> on a desktop or laptop computer.</li>
+    <li>Connect the FM-1 with a USB <b>data</b> cable, straight into the computer (no hub), and switch it on normally.</li>
+    <li>Close other programs and browser tabs that use MIDI.</li>
+    <li>If there is anything on the FM-1 you want to keep, back it up first. A full flash backup with <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener">M-Flasher</a> is the only exact copy.</li>
+  </ol>
+
+  <label class="ack"><input type="checkbox" id="ack"><span>I have read the points above and the disclaimer. I understand that this is unofficial firmware, that installing it is at my own risk, and that it could leave my FM-1 unable to start.</span></label>
+  <p><button id="go" disabled>Install kidfm {{VERSION}}</button></p>
+  <progress id="bar" max="100" value="0" aria-label="Install progress"></progress>
+  <p id="status" role="status" aria-live="polite"></p>
+  <pre id="log" aria-label="Installer log"></pre>
+  <p class="facts">Package: <a href="../firmware/{{PKG_NAME}}">{{PKG_NAME}}</a> · SHA-256 {{SHA256}}</p>
+
+  <h2>While it runs</h2>
+  <p>The browser asks for permission to use MIDI devices; allow it. The FM-1 then switches to its update mode and the firmware is written; the bar above shows how far it is. <b>Do not unplug the cable or close the page while it writes.</b> When the page says <i>Done</i>, the FM-1 restarts and shows KIDFM. Unplug it and plug it back in once afterwards, so that the computer finds its USB audio input.</p>
+
+  <h2>If something goes wrong</h2>
+  <details><summary>The install stopped part of the way</summary>
+    <p>The FM-1 stays in update mode until an install finishes. Replug the USB cable, reload this page, tick the box and press Install again; it carries on.</p></details>
+  <details><summary>The page cannot find the FM-1</summary>
+    <p>Check that the cable carries data and is plugged straight into the computer, close every other program or tab that uses MIDI, and press Install again. If the browser asked about MIDI and you refused, allow MIDI for this site in the address bar's site settings.</p></details>
+  <details><summary>kidfm no longer starts</summary>
+    <p>Hold <b>OCT−</b> alone while switching the FM-1 on. It shows USB RESCUE; then install again from this page.</p></details>
+  <details><summary>The FM-1 no longer starts at all</summary>
+    <p>Recovery then needs the chip's USB download mode and a tool such as <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener">M-Flasher</a>, or an <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>. This is the risk the acknowledgement above is about.</p></details>
+
+  <h2>Other ways to install</h2>
+  <p><b>M-Flasher with m-bootloader</b> is the route every kidfm version has actually been installed by. Start the FM-1 in m-bootloader's MIDI MODE (hold PLAY while switching on), open M-Flasher's web tool, let it save a backup, choose <i>Install firmware…</i> and pick <a href="../firmware/{{PKG_NAME}}">{{PKG_NAME}}</a>. It writes the firmware area only and leaves the bootloader, the settings and the songs alone.</p>
+
+  <h2>Going back</h2>
+  <p><b>To SLOOP:</b> install it from <a href="https://isod89.github.io/sloop-fm1/" target="_blank" rel="noopener">SLOOP's installer</a>. Songs made in kidfm are ordinary SLOOP 2.8.5 projects.</p>
+  <p><b>To the official firmware:</b> use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com/download</a> (Downloads → PC Software → M-UPGRADE, and PC Firmware → FM-1). Close every other program that uses MIDI first. The official firmware cannot open kidfm or SLOOP songs.</p>
+</main>
+
+<footer><div class="in">
+  <p>kidfm {{VERSION}} · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>This installer is SLOOP's, by isod89, based on Felucca's by Leo Kuroshita (@kurogedelic), Hügelton Instruments. M-VAVE and FM-1 are trademarks of their respective owners; kidfm is not affiliated with them.</p>
+</div></footer>
+
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id);
+const TEXT = {
+  en: {
+    nomidi: "This browser cannot do it. Open the page in Chrome or Edge.", loadfail: "Could not load: ",
+    start: "Starting", verify: "Verifying", loader: "Switching to update mode", write: "Writing",
+    reboot: "Restarting", done: "Done", stopped: "Stopped. Replug the USB cable and press Install again.",
+    error: "Error: ",
+    denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and press Install again.",
+    notfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and press Install again.",
+    model: "The connected device is not an FM-1.",
+    lost: "The USB connection was lost. Replug it and press Install again.",
+    noloader: "The FM-1 in update mode was not found. Replug the USB cable and press Install again (it stays in update mode until it is finished).",
+    noreturn: "The FM-1 did not come back. Power-cycle it.",
+    mismatch: "Written, but the FM-1 reports another version: ",
+    foreign: "The FM-1 is in the update mode of another firmware. Finish that update with its own updater (M-UPGRADE), then press Install again: ",
+    badpkg: "The file to install is damaged. Reload the page.",
+    leave: "Writing. Do not close the page.",
+  },
+};
+const lang = "en";
+const t = (k) => TEXT[lang][k];
+let lastKey = null, lastArg = "";
+const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textContent = t(k) + arg; };
+const say = (txt) => { lastKey = null; $("status").textContent = txt; };
+const log = (t) => { $("log").textContent += t + "\n"; };
+let image = null;
+const meta = /*META*/;
+
+let writing = false;
+/* (kidfm) Install waits for the package and for the acknowledgement; the box is held while writing */
+const lockAll = (on) => {
+  writing = on;
+  $("ack").disabled = on;
+  $("go").disabled = on || !image || !$("ack").checked;
+};
+$("ack").addEventListener("change", () => lockAll(writing));
+window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = t("leave"); } });
+
+(async () => {
+  if (!navigator.requestMIDIAccess) { sayK("nomidi"); return; }
+  try {
+    /* never the browser's old copy: no-cache asks the server first; a mismatch is fetched once more, bypassing the cache */
+    const sha = async (pkg) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", pkg))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const get = async (cache) => {
+      const r = await fetch(meta.pkg, { cache });
+      if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    };
+    const check = meta.sha256 && self.crypto && crypto.subtle;
+    let pkg = await get("no-cache");
+    if (check && (await sha(pkg)) !== meta.sha256) pkg = await get("reload");
+    if (productOf(pkg) !== meta.product) { sayK("badpkg"); return; }
+    if (check) {                                       /* a damaged download is never offered (the loader checks its CRC too) */
+      const h = await sha(pkg);
+      if (h !== meta.sha256) { sayK("badpkg"); log(`sha256 ${h}, expected ${meta.sha256}`); return; }
+    }
+    image = logicalImage(pkg);
+    say(`kidfm ${meta.version} is ready to install.`);
+    lockAll(writing);
+  } catch (e) { sayK("loadfail", e.message); }
+})();
+
+const total = 74 + 1179;                           /* reads: step 1, step 2 (head + app area, SLOOP 2.0 loader) */
+const step = (k, a) => {
+  log(`${k} ${a ?? ""}`);
+  if (k === "start") sayK("start");
+  if (k === "verify") { sayK("verify"); $("bar").value = Math.min(100, (a / total) * 100); }
+  if (k === "loader") sayK("loader");
+  if (k === "write") { sayK("write"); $("bar").value = Math.min(100, ((74 + a) / total) * 100); }
+  if (k === "reboot") sayK("reboot");
+  if (k === "done") { $("bar").value = 100; sayK("done"); }
+};
+const failed = (e) => {
+  if (e && e.code && TEXT[lang][e.code]) sayK(e.code, e.detail || "");
+  else sayK("error", e && e.message);
+  log(String(e && e.stack || e));
+};
+
+$("go").addEventListener("click", async () => {
+  if (writing || !$("ack").checked) return;
+  lockAll(true);
+  let midi;
+  try { midi = await navigator.requestMIDIAccess({ sysex: true }); }
+  catch (e) { sayK("denied"); lockAll(false); return; }
+  try {
+    const up = new Updater(midi, log);
+    const ota = await up.find((id) => /^ota-/i.test(id.model), true);
+    if (ota) {
+      ota.link.close();
+      sayK((await up.resume(image, step)) ? "done" : "stopped");
+    } else {
+      await up.install(image, meta.product, step);
+    }
+  } catch (e) { failed(e); }
+  lockAll(false);
+});
+</script>
+</body>
+</html>
