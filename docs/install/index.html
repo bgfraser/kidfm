@@ -108,7 +108,7 @@ details > *:not(summary) { margin-top: 10px; }
 
 <main class="narrow">
   <p class="kicker">Firmware for the M-VAVE FM-1</p>
-  <h1>Install kidfm 0.6</h1>
+  <h1>Install kidfm 0.7</h1>
   <p class="lead">This page writes kidfm to an FM-1 over USB, from the browser. Nothing is downloaded to your computer and nothing is sent anywhere: the page talks only to the FM-1.</p>
 
   <div class="note red">
@@ -116,8 +116,8 @@ details > *:not(summary) { margin-top: 10px; }
     <ul>
       <li><b>This is unofficial firmware and you install it at your own risk.</b> It is not made, endorsed or supported by M-VAVE, and it has no warranty. A failed install can leave an FM-1 unable to start, and recovering it may need extra tools or hardware.</li>
       <li><b>It replaces the firmware on the FM-1.</b> Songs, samples and presets made under the official firmware will not open in kidfm. If the FM-1 already runs SLOOP, its songs, samples, presets and settings stay.</li>
-      <li><b>This installer has been tried once, on one FM-1.</b> It is SLOOP's installer with kidfm's package in it, and it reinstalled kidfm 0.6 on an FM-1 that has m-bootloader 2.4, from Chrome on macOS. It has not been tried on an FM-1 with the stock bootloader, or on one running the official firmware, Felucca or SLOOP, so you may be the first on a unit like yours.</li>
-      <li><b>If your FM-1 has m-bootloader, switch it on normally for this page.</b> That is how the one try was made; m-bootloader's own MIDI MODE has only been used with M-Flasher (below).</li>
+      <li><b>This installer has been tried on one FM-1 only.</b> It is SLOOP's installer with kidfm's package in it. On an FM-1 with the older flash chip and m-bootloader 2.4 it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over an earlier kidfm, from Chrome on macOS, and finished an install after the cable had been pulled part-way through. It has not been tried on an FM-1 with the stock bootloader or the newer flash chip, so you may be the first on a unit like yours.</li>
+      <li><b>If your FM-1 has m-bootloader,</b> this page was tried both with the FM-1 switched on normally and with m-bootloader's MIDI MODE.</li>
       <li><b>The FM-1 is a musical instrument, not a certified toy,</b> and kidfm's volume ceiling is not hearing protection.</li>
     </ul>
     <p>The full text is in the <a href="../disclaimer/">disclaimer</a>.</p>
@@ -132,11 +132,11 @@ details > *:not(summary) { margin-top: 10px; }
   </ol>
 
   <label class="ack"><input type="checkbox" id="ack"><span>I have read the points above and the disclaimer. I understand that this is unofficial firmware, that installing it is at my own risk, and that it could leave my FM-1 unable to start.</span></label>
-  <p><button id="go" disabled>Install kidfm 0.6</button></p>
+  <p><button id="go" disabled>Install kidfm 0.7</button></p>
   <progress id="bar" max="100" value="0" aria-label="Install progress"></progress>
   <p id="status" role="status" aria-live="polite"></p>
   <pre id="log" aria-label="Installer log"></pre>
-  <p class="facts">Package: <a href="../firmware/kidfm-0.6.fwsc">kidfm-0.6.fwsc</a> · SHA-256 fa20fe100056fe8f998f0d4f1d9b0166a0b75e53514c72a68424a4ce07846acb</p>
+  <p class="facts">Package: <a href="../firmware/kidfm-0.7.fwsc">kidfm-0.7.fwsc</a> · SHA-256 2fad206e8c0cd66a441033da2bdfa86b27ca63073c1e5cd4b988e124a46534c7</p>
 
   <h2>While it runs</h2>
   <p>The browser asks for permission to use MIDI devices; allow it. The FM-1 then switches to its update mode and the firmware is written; the bar above shows how far it is. <b>Do not unplug the cable or close the page while it writes.</b> When the page says <i>Done</i>, the FM-1 restarts and shows KIDFM. Unplug it and plug it back in once afterwards, so that the computer finds its USB audio input.</p>
@@ -152,15 +152,15 @@ details > *:not(summary) { margin-top: 10px; }
     <p>Recovery then needs the chip's USB download mode and a tool such as <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener">M-Flasher</a>, or an <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>. This is the risk the acknowledgement above is about.</p></details>
 
   <h2>Other ways to install</h2>
-  <p><b>M-Flasher with m-bootloader</b> is the route every kidfm version was installed by during development. Start the FM-1 in m-bootloader's MIDI MODE (hold PLAY while switching on), open M-Flasher's web tool, let it save a backup, choose <i>Install firmware…</i> and pick <a href="../firmware/kidfm-0.6.fwsc">kidfm-0.6.fwsc</a>. It writes the firmware area only and leaves the bootloader, the settings and the songs alone.</p>
+  <p><b>M-Flasher with m-bootloader</b> is the route every kidfm version was installed by during development. Start the FM-1 in m-bootloader's MIDI MODE (hold PLAY while switching on), open M-Flasher's web tool, let it save a backup, choose <i>Install firmware…</i> and pick <a href="../firmware/kidfm-0.7.fwsc">kidfm-0.7.fwsc</a>. It writes the firmware area only and leaves the bootloader, the settings and the songs alone.</p>
 
   <h2>Going back</h2>
   <p><b>To SLOOP:</b> install it from <a href="https://isod89.github.io/sloop-fm1/" target="_blank" rel="noopener">SLOOP's installer</a>. Songs made in kidfm are ordinary SLOOP 2.8.5 projects.</p>
-  <p><b>To the official firmware:</b> use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com/download</a> (Downloads → PC Software → M-UPGRADE, and PC Firmware → FM-1). Close every other program that uses MIDI first. The official firmware cannot open kidfm or SLOOP songs.</p>
+  <p><b>To the official firmware:</b> use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">m-vave.com/download</a> (Downloads → PC Software → M-UPGRADE, and PC Firmware → FM-1). Close every other program that uses MIDI first. The official firmware cannot open kidfm or SLOOP songs. If your FM-1 has m-bootloader, start its MIDI MODE first (hold PLAY while switching on): running normally, kidfm refuses M-VAVE's update loader on such a unit and writes nothing, because that loader would overwrite the bootloader area.</p>
 </main>
 
 <footer><div class="in">
-  <p>kidfm 0.6 · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>kidfm 0.7 · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
   <p>This installer is SLOOP's, by isod89, based on Felucca's by Leo Kuroshita (@kurogedelic), Hügelton Instruments. M-VAVE and FM-1 are trademarks of their respective owners; kidfm is not affiliated with them.</p>
 </div></footer>
 
@@ -515,7 +515,7 @@ const sayK = (k, arg = "") => { lastKey = k; lastArg = arg; $("status").textCont
 const say = (txt) => { lastKey = null; $("status").textContent = txt; };
 const log = (t) => { $("log").textContent += t + "\n"; };
 let image = null;
-const meta = {"version": "0.6", "product": "FM-1_900", "pkg": "../firmware/kidfm-0.6.fwsc", "sha256": "fa20fe100056fe8f998f0d4f1d9b0166a0b75e53514c72a68424a4ce07846acb"};
+const meta = {"version": "0.7", "product": "FM-1_54336", "pkg": "../firmware/kidfm-0.7.fwsc", "sha256": "2fad206e8c0cd66a441033da2bdfa86b27ca63073c1e5cd4b988e124a46534c7"};
 
 let writing = false;
 /* (kidfm) Install waits for the package and for the acknowledgement; the box is held while writing */

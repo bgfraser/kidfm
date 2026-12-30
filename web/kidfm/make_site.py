@@ -141,8 +141,8 @@ def main(pkg, version, out):
     pkg, out = Path(pkg), Path(out)
     raw = pkg.read_bytes()
     product = product_of(raw)
-    if not re.fullmatch(r"FM-1_9\d\d", product):
-        raise SystemExit(f"{pkg}: identity {product!r} is not a Felucca / SLOOP / kidfm package (FM-1_9xx)")
+    if not re.fullmatch(r"FM-1_\d{3,14}", product):   # (kidfm: FM-1_54336; SLOOP and Felucca: FM-1_9xx)
+        raise SystemExit(f"{pkg}: identity {product!r} is not an FM-1 package identity (FM-1_ and digits)")
     if b"FELUCCA-LOADER-1" not in raw:                      # (the marker of firmware/loader)
         raise SystemExit(f"{pkg}: no update loader in it")
     if not re.fullmatch(r"[0-9]+(\.[0-9]+)+", version):

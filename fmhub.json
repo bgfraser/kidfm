@@ -1,0 +1,11 @@
+{
+  "what": "A groovebox a child can use, built on SLOOP: four tracks on four buttons, one-press loop recording, keys locked to a scale, MAGIC patterns, a step grid, hold-a-key JAM effects, and KEEP, which turns what was just played into the loop. The full SLOOP stays behind a grown-up lock.",
+  "author": "bgfraser",
+  "kinds": [
+    "groove"
+  ],
+  "cheat": "https://bgfraser.github.io/kidfm/manual/",
+  "image": "assets/kidfm/card.png",
+  "color": "#FFC618",
+  "sounds": "CC0: Versilian Studios VSCO-2 CE and VCSL, Sonic Pi sample set (assets/samples-cc0, as in SLOOP)"
+}

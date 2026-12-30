@@ -2,6 +2,13 @@
 
 kidfm's versions. Each is SLOOP 2.8.5 with the kid mode on top; SLOOP's own history is in `README-SLOOP.md` and in the git log.
 
+## 0.7 (2026-12-31)
+
+- kidfm has a package identity of its own, `FM-1_54336`, in place of SLOOP's `FM-1_900`, so installers and firmware directories can tell which of the two is on an FM-1. The number is K-I-D-F-M on a phone keypad, and long on purpose: every three-digit `FM-1_9NN` number falls in some other firmware's range on The Firmware Hub. Nothing changes in how it plays, saves or updates.
+- `build.sh --release X.Y` names the package `kidfm-X.Y.fwsc` and sets the version string, leaving the identity alone.
+- Tried on one FM-1 (older flash chip, m-bootloader 2.4) with the browser installer: installed over the official V15, over SLOOP 2.8.5 and over kidfm 0.6, an install resumed after the cable was pulled, and SLOOP installed over it again.
+- The repository: an `fmhub.json` describing kidfm for The Firmware Hub, and SLOOP's hip-hop sample pack for its web editor, which kidfm does not ship, is left out.
+
 ## 0.6 (2026-12-31)
 
 The first public release.

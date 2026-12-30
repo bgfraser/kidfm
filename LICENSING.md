@@ -3,7 +3,9 @@
 kidfm is a fork of SLOOP 2.8.5, which is based on Felucca. kidfm's own additions (`firmware/src/kid.c`, the changes
 marked `(kidfm)` in SLOOP's sources, `tests/kid_sim.c`, `web/kidfm/`, `KIDFM.md`, `DISCLAIMER.md`, `assets/kidfm/`) are
 Copyright (C) 2026 bgfraser and are licensed under `GPL-3.0-only`, like the code they extend. kidfm adds no samples, fonts or
-other third-party material of its own. Everything below is Felucca's and SLOOP's licensing text, unchanged, and applies to
+other third-party material of its own. It leaves one thing of SLOOP's out: the hip-hop pack (`assets/hiphop-pack`), a set of
+user samples for SLOOP's web editor that kidfm does not ship and whose electric piano is CC BY 3.0; SLOOP's repository has it.
+The samples that remain, the ones built into the firmware, are all CC0 (`assets/samples-cc0`). Everything below is Felucca's and SLOOP's licensing text, unchanged, and applies to
 kidfm as it does to SLOOP.
 
 ## Felucca licensing

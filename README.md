@@ -41,11 +41,13 @@ The full manual is **[KIDFM.md](KIDFM.md)**, also on the [site](https://bgfraser
 
 ## Status
 
-kidfm is a young project by one parent for their own children. Version 0.6 is the first public release.
+kidfm is a young project by one parent for their own children. Version 0.6 was the first public release; 0.7 gives kidfm a package identity of its own.
 
-- It has been used on **one FM-1** (the older unit with the Puya P25Q80 flash chip), where every version from 0.1 to 0.6 was installed over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher) and [m-bootloader](https://github.com/jvitkauskas/m-bootloader).
+- It has been used on **one FM-1** (the older unit with the Puya P25Q80 flash chip), which has [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4. Versions 0.1 to 0.6 were installed there over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher).
 - Newer FM-1 units with the UC25HQ80 flash chip are supported by the SLOOP 2.8.5 code kidfm is built on, but kidfm itself has not been tried on one.
-- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. It has been run **once on a real unit**: after the 0.6 release it reinstalled kidfm 0.6 on that same FM-1 (which has m-bootloader 2.4), from Chrome on macOS, and finished in about 40 seconds. It has not been tried on an FM-1 with the stock bootloader, on one running the official firmware, Felucca or SLOOP, or on a unit with the UC25HQ80 flash chip. If you use it, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
+- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On that FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. These runs used the page from a local copy, before 0.7 was published.
+- **Leaving kidfm** was tried too: SLOOP 2.8.5 installed over it from [The Firmware Hub](https://thefirmwarehub.com/). The official V15 went on through m-bootloader's MIDI MODE; with kidfm running normally the install was refused, with nothing written (see *Going back and rescue*).
+- None of this has been tried on an FM-1 with the stock bootloader, or on a unit with the UC25HQ80 flash chip. If you install kidfm on one, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
 - The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer.
 
 ## Install
@@ -66,14 +68,14 @@ This is the route every kidfm version was installed by during development. On an
 
 ### With Python
 
-`python tools/fm1_install.py kidfm-0.6.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
+`python tools/fm1_install.py kidfm-0.7.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
 
 ### Going back and rescue
 
-kidfm keeps SLOOP's package identity, storage formats and rescue paths, so the ways back are SLOOP's:
+kidfm keeps SLOOP's storage formats, update loader and rescue paths, so the ways back are SLOOP's. What it can open is SLOOP's too: songs, presets and samples saved by SLOOP open in kidfm as they do in SLOOP 2.8.5, while those made under the official firmware or an unrelated custom firmware do not, and that firmware's data may be overwritten, so back up first.
 
 - **To SLOOP:** install SLOOP from [its installer](https://isod89.github.io/sloop-fm1/). Songs made in kidfm are ordinary SLOOP 2.8.5 projects, and the settings, samples and presets stay.
-- **To the official firmware:** use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from m-vave.com, as [SLOOP's README](README-SLOOP.md#going-back) describes. The official firmware cannot open SLOOP or kidfm songs.
+- **To the official firmware:** use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from m-vave.com, as [SLOOP's README](README-SLOOP.md#going-back) describes. The official firmware cannot open SLOOP or kidfm songs. If your FM-1 has m-bootloader, start its MIDI MODE first (hold **PLAY** while switching on): running normally, kidfm, like SLOOP, refuses M-VAVE's update loader on such a unit and writes nothing, because that loader would overwrite the bootloader area. Through MIDI MODE the official V15 went onto the test unit from The Firmware Hub's page.
 - **An install was cut off:** the FM-1 stays in update mode; press Install again and it finishes.
 - **kidfm no longer starts:** hold **OCT−** alone while switching on for *USB RESCUE*, then install again.
 - **The FM-1 no longer starts at all:** recovery needs the chip's download mode ([M-Flasher](https://github.com/jvitkauskas/m-flasher)) or an [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter).
@@ -102,7 +104,7 @@ build/host/kid_sim build/host        # checks, and screenshots as build/host/kid
 
 `sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it. One of SLOOP 2.8.5's own tests, `tests/editor_fuzz.c`, does not compile (an undeclared `FL_JEDEC_OK`), in SLOOP's tree as in this one, so the script ends with `HOST TESTS FAILED` although every test that runs passes, the update loader's and the installers' among them.
 
-`python3 web/kidfm/make_site.py build/felucca.fwsc 0.6 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
+`python3 web/kidfm/make_site.py build/felucca.fwsc 0.7 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
 
 The firmware image is within a kilobyte of the size of the FM-1's application slot, so a new feature of any size has to make room first.
 
