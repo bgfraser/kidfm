@@ -12,7 +12,7 @@ The screen shows four tracks, each a colour and a number: **1 bass**, **2 chords
 | --- | --- |
 | **FX · SEL · ENV · LFO** | Tracks 1 to 4. Press one to pick it; press it again to turn it off or back on. |
 | **PLAY** | Start and stop. |
-| **REC** | Record what you play into the loop. If nothing is playing, the first note you play starts the loop. Press again to stop recording. **Hold** it to clear the track. |
+| **REC** | Record what you play into the loop. If nothing is playing, the first note you play starts the loop. Press again to stop recording. In an empty song it makes the first loop (below). **Hold** it to clear the track. |
 | **EDIT** | Oops: undo the last thing (press again to bring it back). |
 | **GLO** | **MAGIC**: makes up a pattern for the track picked. **Hold** it for a whole new song. |
 | **SEQ** | The STEPS screen (below). |
@@ -27,6 +27,14 @@ The screen shows four tracks, each a colour and a number: **1 bass**, **2 chords
 | **MASTER** | Volume, up to the limit a grown-up has set. |
 
 Holding a button that also has a "hold" action shows a bar filling up; letting go before it is full does the ordinary press instead, so nothing is cleared or overwritten by accident.
+
+### The first loop
+
+An empty song has no loop yet, so the first thing recorded decides how long the loop is and how fast it goes. Press **REC**, then play. Nothing loops and there is no beat to keep to; the REC light stays on and the screen says REC AGAIN TO LOOP IT. Press **REC** again on the beat where the phrase should come round, and what was played is the loop, already playing from the top.
+
+kidfm takes the loop to be one, two or four bars, whichever comes nearest the tempo on the screen, and sets the tempo to fit, so a phrase played faster or slower than the number showing still loops in time; one played close to that tempo leaves it alone. The notes are put on the nearest step. **PLAY** in place of the second REC throws the take away, and a take left running closes by itself after 24 seconds. A loop made this way can be slower than 60 or faster than 180, the ends of what SELECT reaches; turning SELECT brings the tempo back inside them.
+
+This is SLOOP's free take. Once any track has notes, REC records at the song's tempo, as in the table above.
 
 ### STEPS
 
@@ -80,7 +88,7 @@ Hold **OCT− + OCT+ + HOME** together for three seconds (a countdown shows). SE
 | MAX VOLUME | 70% · 50% · 35% · 100% | A ceiling applied after the limiter, so MASTER fully up is never louder than this. It holds in SLOOP too. |
 | NOTES | EASY · EASY MINOR · MAJOR · MINOR · ALL | The scale every key is snapped to: pentatonic, minor pentatonic, major, minor, or no lock. |
 | KEY | C to B | The root of that scale and of what MAGIC writes. |
-| LOOP | 2 BARS · 4 BARS · 1 BAR | The length of new songs and of MAGIC's patterns. |
+| LOOP | 2 BARS · 4 BARS · 1 BAR | The length of MAGIC's patterns, and of the loop KEEP makes, in an empty song. A first loop recorded with REC is as long as it was played. |
 | MAGIC | ON · OFF | |
 | AUTO STOP | 5 MIN · 15 MIN · OFF | |
 | CLICK | OFF · ON | A metronome while recording. |

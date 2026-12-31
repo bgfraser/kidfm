@@ -154,7 +154,8 @@ UI_SMALL static void kid_enter(int clear)
     song.octave = (int8_t)clamp(song.octave, -1, 1);
     layers_init();                                  /* (no button is the audio ISR's now) */
     kid_cfg_fix();
-    rec_tempo = 1;                                  /* a loop is recorded at the tempo set, the first note starts it */
+    rec_tempo = 0;                                  /* an empty song: SLOOP's free take (REC, play, REC on the beat: the
+                                                     * loop and its tempo, seq.c ft_close); else at the tempo set */
     rec_count = 0;
     rec_quant_off = 0;
     kid_lock();
@@ -789,7 +790,8 @@ UI_SMALL static void kid_input(void)
             break;
         case B_GLO:
         case B_REC:
-            if (kid.scr == KS_JAM)                      /* (JAM changes nothing of the song) */
+            if (kid.scr == KS_JAM || ft_owns_press())   /* (JAM changes nothing of the song; a free take: this REC
+                                                         * closed it, seq.c, and is no tap or hold of ours) */
                 break;
             /* fall through */
         case B_ARP:                                     /* tap: JAM; held: RIPPLE */
@@ -876,7 +878,7 @@ UI_SMALL static void kid_leds(void)
         led_put(dl, panel.btn[B_FX + k], (int)(some && !on));
     }
     led_put(nl, panel.btn[B_PLAY], play_led());
-    led_put(nl, panel.btn[B_REC], song.rec != 0u || (rec_wait && blink) || (kid.held == B_REC && ((fm1_ms / 60u) & 1u)));
+    led_put(nl, panel.btn[B_REC], song.rec != 0u || ft_on || (rec_wait && blink) || (kid.held == B_REC && ((fm1_ms / 60u) & 1u)));
     led_put(nl, panel.btn[B_SEQ], kid.scr == KS_STEPS);
     led_put(nl, panel.btn[B_SAVE], kid.scr == KS_SONGS || (kid.held == B_SAVE && ((fm1_ms / 60u) & 1u)));
     led_put(dl, panel.btn[B_SAVE], kid.scr == KS_MAIN && kc_n != 0u);   /* (something to keep) */
@@ -1095,8 +1097,8 @@ UI_SMALL static void kid_draw(void)
         kid_menu_draw();
         return;
     }
-    if (rec_wait && !ui.msg_t)
-        ui_message("PLAY SOME NOTES!");                 /* armed: the first note starts the loop */
+    if ((rec_wait || ft_on) && !ui.msg_t)               /* armed: the first note starts the loop, or the free take */
+        ui_message(ft_on ? "REC AGAIN TO LOOP IT" : "PLAY SOME NOTES!");
     te_header(kid.scr == KS_STEPS ? "STEPS" : kid.scr == KS_SONGS ? "SONGS" : kid.scr == KS_JAM ? "JAM" : KID_ROLE[sel],
               kid.scr == KS_SONGS || kid.scr == KS_JAM ? C_WHITE : TE_COL[sel], &kid.c_head, -1);
     if (kid.scr == KS_STEPS)

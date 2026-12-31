@@ -17,7 +17,7 @@ kidfm powers the FM-1 on in a *kid mode*: four coloured tracks, one button to re
 | | |
 | --- | --- |
 | **Four tracks** | Bass, chords, tune and drums, each a colour and a number on FX · SEL · ENV · LFO. Press to pick one, press again to switch it off. |
-| **One-press looping** | Press REC and play: the first note starts the loop. Press again to stop recording. |
+| **Loop what you play** | In an empty song, press REC, play, and press REC again on the beat: what was played is the loop, at the tempo it was played. After that REC records into the loop as it goes round. |
 | **KEEP** | Nobody has to press REC first. Play something good, then hold SAVE, and the last loop's worth of notes becomes the loop. |
 | **No wrong notes** | Every key is snapped to a scale a grown-up chooses (pentatonic by default). |
 | **MAGIC** | GLO makes up a pattern that fits the track and the other parts. Hold it for a whole new song. |

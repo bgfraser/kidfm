@@ -173,13 +173,53 @@ int main(int argc, char **argv)
     check(song.octave == -1, "OCT-: one octave down, no further");
     tap(B_OCTUP);
 
-    /* record: stopped, the first note starts the loop */
+    /* record, an empty song: SLOOP's free take. REC arms, the first note starts the take (no tempo, nothing loops
+     * yet), REC on the beat closes it: the take is the loop, at the tempo that fits it. PLAY drops it instead */
     tap(B_ENV);
+    check(project_empty() && !rec_tempo, "an empty song, the kid mode: the first loop is a free take");
     tap(B_REC);
     check(rec_wait && !song.playing, "REC, stopped: armed");
     frames(2); ppm("kid-rec-armed");
     keydown(7); frames(6); keyup(7);
-    check(song.playing && song.rec, "the first note starts the loop, recording");
+    check(ft_on && !rec_wait && !song.playing && !song.rec, "the first note of an empty song: a free take, nothing loops yet");
+    frames(20);
+    tap(B_PLAY); frames(4);
+    check(!ft_on && !song.playing && !rec_wait && project_empty(), "PLAY: the take dropped, the song still empty, nothing plays");
+    frames(40);                                             /* (the press was the take's: past its 300 ms) */
+    {
+        const uint32_t full = (uint32_t)(4.8 * FS / CTL);   /* 2 bars of the 100 BPM set, in blocks */
+        tap(B_REC);
+        keydown(7); frames(6); keyup(7);
+        check(ft_on && !song.playing, "armed again, a note: the take runs");
+        frames(40); ppm("kid-free-take");
+        check(!strcmp(ui.msg, "REC AGAIN TO LOOP IT"), "the take says how it ends");
+        tap(B_GLO); tap(B_FX);                              /* (MAGIC waits; another track looked at: the take stays its own) */
+        check(ft_on && project_empty(), "MAGIC during a take: nothing made");
+        tap(B_ENV);
+        while (ft_t < full / 2u) frame();
+        keydown(11); frames(6); keyup(11);
+        while (ft_t + 22u < full) frame();
+        press(B_REC);
+        check(!ft_on && song.playing && !song.rec && !rec_wait, "REC on the beat: the take is closed, the loop plays, not recording");
+        check(notes_on(&trk[2]) == 2u && trk_step_on(&trk[2], 0) && trk_step_on(&trk[2], 16) && trk_len(&trk[2]) == 32u,
+              "the loop: 2 bars, the first note on step 1, the second half way, where it was played");
+        check(song.g[G_BPM] == 100 && trk_len(&trk[0]) == 32u && trk_len(TDRUM) == 32u, "played to the tempo set: kept; every track as long");
+        frames(KID_HOLD_MS / 16u + 20u);                    /* the REC that closed it, kept down: no hold of ours */
+        check(notes_on(&trk[2]) == 2u && song.playing, "that REC held on: nothing cleared");
+        release(B_REC); frames(4);
+        check(!song.rec && !rec_wait && kid_in_key(2), "let go: not recording; the loop is in the scale");
+        tap(B_EDIT);
+        check(project_empty(), "EDIT: oops, the take undone");
+        tap(B_EDIT);
+        check(notes_on(&trk[2]) == 2u, "EDIT again: back");
+        tap(B_PLAY);
+        check(!song.playing, "PLAY: stopped");
+    }
+    /* record, a song with notes: stopped, the first note starts the loop, at its tempo */
+    tap(B_REC);
+    check(rec_wait && !song.playing, "REC, a song with notes, stopped: armed");
+    keydown(7); frames(6); keyup(7);
+    check(song.playing && song.rec && !ft_on, "the first note starts the loop, recording");
     frames(20); keydown(11); frames(6); keyup(11);
     frames(10); ppm("kid-recording");
     tap(B_REC);
