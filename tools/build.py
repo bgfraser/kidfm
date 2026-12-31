@@ -20,6 +20,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -189,6 +190,10 @@ def build_app():
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
     if VERSION:
         flags.append(f'-DFELUCCA_VERSION="{VERSION}"')
+    if os.environ.get("SOURCE_DATE_EPOCH"):     # (kidfm) the build date of the SLOOP menu, fixed (the release workflow
+        d = time.gmtime(int(os.environ["SOURCE_DATE_EPOCH"]))   # gives the commit's): the same bytes on any day
+        mon = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[d.tm_mon - 1]
+        flags += ["-Wno-builtin-macro-redefined", f'-D__DATE__="{mon} {d.tm_mday:2d} {d.tm_year}"']
     tc_all(("cc", "-c", FW / "crt0.S", "-o", OUT / "crt0.o"),
            ("cc", "-c", FW / "hal" / "fm1_vec.S", "-o", OUT / "fm1_vec.o"),
            ("cc", "-c", FW / "hal" / "fm1_isr.S", "-o", OUT / "fm1_isr.o"),
@@ -316,19 +321,22 @@ def mmio_check():
 def main():
     global VERSION
     ap = argparse.ArgumentParser()
-    ap.add_argument("--release", metavar="X.Y", help="release build: version string KIDFM X.Y, package kidfm-X.Y.fwsc")
+    ap.add_argument("--release", metavar="X.Y.Z", help="release build: version string KIDFM X.Y.Z, package kidfm-X.Y.Z.fwsc")
     ap.add_argument("--sdk", type=Path, help="JieLi AC79 SDK checkout (default: $AC79_SDK)")
     a = ap.parse_args()
     name = "felucca.fwsc"
-    if a.release:                   # one digit each, as SLOOP's (its identity had room for two)
-        m = re.fullmatch(r"(\d)\.(\d)(-[A-Za-z0-9]+)?", a.release)
+    if a.release:                   # (kidfm) X.Y.Z, as the release workflow's tags; X.Y as the first releases
+        m = re.fullmatch(r"\d{1,3}\.\d{1,3}(\.\d{1,3})?(-[A-Za-z0-9]+)?", a.release)
         if not m:
-            raise SystemExit(f"--release {a.release}: use X.Y or X.Y-suffix, one digit each")
+            raise SystemExit(f"--release {a.release}: use X.Y.Z (or X.Y), with -suffix if wanted")
         VERSION = "KIDFM " + a.release.upper()   # (kidfm) the identity stays PRODUCT; the splash expects "KIDFM x"
         name = f"kidfm-{a.release}.fwsc"
     fm1pkg_make.SDK = a.sdk
-    for rel, sha in SDK_SHA256.items():          # fail early without the SDK
+    strict = os.environ.get("FELUCCA_STRICT") == "1"    # (kidfm) the workflows: no package from other SDK files,
+    for rel, sha in SDK_SHA256.items():          # fail early without the SDK       or without its boot logo
         if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:
+            if strict:
+                raise SystemExit(f"build: SDK {rel} differs from AC79NN_SDK_V1.2.1 (FELUCCA_STRICT=1)")
             print(f"warning: SDK {rel} differs from AC79NN_SDK_V1.2.1; the package will not match the reference")
     OUT.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(2) as ex:
@@ -339,7 +347,7 @@ def main():
         img, syms, dis, rt = build_app()
     except SystemExit:
         # (2.7) the flash is full: the boot logo as text ("S" and "LOOP" in the tracks' colours, splash.c) gives 4.6 KB
-        if "overflow" not in LAST_ERR or os.environ.get("FELUCCA_LOGO_TEXT") == "1":
+        if "overflow" not in LAST_ERR or os.environ.get("FELUCCA_LOGO_TEXT") == "1" or strict:
             raise
         print("build: the flash is full: building again with the boot logo as text (FELUCCA_LOGO_TEXT=1, 4.6 KB less)")
         os.environ["FELUCCA_LOGO_TEXT"] = "1"

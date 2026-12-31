@@ -1,0 +1,161 @@
+# A release, run by hand (Actions > release > Run workflow), on main, by the repository's owner.
+#
+#   build    (read only)   works out the next version from the commits since the last tag (tools/next_version.py:
+#                          feat moves the minor number, fix the patch, a breaking change the major), builds that
+#                          release, runs the whole host suite on it, and keeps the package with the run
+#   publish  (write)       attests the package's build provenance, tags the commit vX.Y.Z and publishes the release
+#   site     (pages)       puts the site up with the new package (site.yml)
+#
+# With dry_run, which is how it starts, only build runs: nothing is tagged or published, and the package can be
+# taken from the run and tried on an FM-1 first. The real run then builds the same bytes, as the build date is the
+# commit's and not the day's (SOURCE_DATE_EPOCH); the SHA-256 in each run's summary shows it.
+# The job that can write runs none of the repository's code: it only signs and uploads what build made.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "The version step. auto reads it from the commits since the last tag"
+        type: choice
+        options: [auto, patch, minor, major]
+        default: auto
+      dry_run:
+        description: "Build and test only: no tag, no release, no site"
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build and test the release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - name: Only the owner, only on main
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$ACTOR" != "$OWNER" ] || [ "$TRIGGERING_ACTOR" != "$OWNER" ]; then
+            echo "::error::a release is run by the repository's owner ($OWNER), not by $TRIGGERING_ACTOR"; exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::a release is made from main, not from $GITHUB_REF"; exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0            # the history and the tags: the version comes from them
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: The next version, from the commits since the last tag
+        id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: python3 tools/next_version.py next --bump "$BUMP" --changes "$RUNNER_TEMP/changes.md" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/setup
+        with:
+          cache: false              # a release is built with a toolchain downloaded and checked in this run
+          full-tests: true
+
+      - name: Build the release
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: |
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" sh build.sh --release "$VERSION"
+          cp "build/kidfm-$VERSION.fwsc" build/felucca.fwsc      # the name the tests look for
+
+      - name: The whole host suite, on that build
+        run: sh tests/run_tests.sh
+
+      - name: The package, its SHA-256 and the release's notes
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+          PREVIOUS: ${{ steps.next.outputs.previous }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out/assets"
+          cp "build/kidfm-$VERSION.fwsc" "$RUNNER_TEMP/out/assets/"
+          (cd "$RUNNER_TEMP/out/assets" && sha256sum -- *.fwsc > SHA256SUMS && cat SHA256SUMS)
+          python3 tools/next_version.py notes --version "$VERSION" --previous "$PREVIOUS" \
+              --changes "$RUNNER_TEMP/changes.md" --package "build/kidfm-$VERSION.fwsc" > "$RUNNER_TEMP/out/notes.md"
+          {
+            if [ "$DRY_RUN" = true ]; then
+              echo "### kidfm $VERSION, a dry run: built and tested, not released"
+            else
+              echo "### kidfm $VERSION"
+            fi
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/out/assets/SHA256SUMS"
+            echo '```'
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: kidfm-${{ steps.next.outputs.version }}
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
+
+  publish:
+    name: tag and publish
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write          # the tag and the release
+      id-token: write          # the attestation's signing identity
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333   # v8.0.2
+        with:
+          name: kidfm-${{ needs.build.outputs.version }}
+          path: out
+
+      - name: The package as build made it
+        run: cd out/assets && sha256sum -c SHA256SUMS
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+        with:
+          subject-checksums: out/assets/SHA256SUMS
+
+      - name: Tag the commit and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "kidfm $VERSION" --notes-file out/notes.md --latest -- out/assets/*
+
+  site:
+    name: the site, with the new package
+    needs: [build, publish]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
+    with:
+      tag: ${{ needs.build.outputs.tag }}

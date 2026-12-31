@@ -1,0 +1,52 @@
+# A pull request gets the firmware build and the quick tests (tests/quick_tests.sh). A push to main, which is a
+# merge, gets the build and the whole host suite (tests/run_tests.sh). The package of each run is kept with it for
+# two weeks. Nothing here can write to the repository, and a pull request from a fork gets no secrets.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          full-tests: ${{ github.event_name == 'push' }}
+
+      - name: Build the firmware
+        run: sh build.sh
+
+      - name: Quick tests (a pull request)
+        if: github.event_name == 'pull_request'
+        run: sh tests/quick_tests.sh
+
+      - name: The whole host suite (main)
+        if: github.event_name == 'push'
+        run: sh tests/run_tests.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: kidfm-dev-${{ github.sha }}
+          path: build/felucca.fwsc
+          if-no-files-found: error
+          retention-days: 14

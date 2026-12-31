@@ -90,7 +90,7 @@ For a child's unit it is worth saving a full flash backup with M-Flasher before 
 | [DISCLAIMER.md](DISCLAIMER.md) | Risks, warranty, and what kidfm does and does not promise for children. |
 | [CHANGELOG.md](CHANGELOG.md) | What each kidfm version added. |
 | [README-SLOOP.md](README-SLOOP.md), [GUIDE.md](GUIDE.md), [SLOOP.md](SLOOP.md) | SLOOP's own documentation, for the FULL SLOOP mode. |
-| [BUILDING.md](BUILDING.md) | Building the firmware (SLOOP's instructions; they apply unchanged). |
+| [BUILDING.md](BUILDING.md) | Building and testing the firmware (SLOOP's instructions), and how the checks and the releases run. |
 | [LICENSING.md](LICENSING.md) | Licences of the code, the samples and the fonts. |
 
 ## Building and testing
@@ -102,9 +102,11 @@ cc -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o build/host/kid_sim tests/
 build/host/kid_sim build/host        # checks, and screenshots as build/host/kid-*.ppm
 ```
 
-`sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it. One of SLOOP 2.8.5's own tests, `tests/editor_fuzz.c`, does not compile (an undeclared `FL_JEDEC_OK`), in SLOOP's tree as in this one, so the script ends with `HOST TESTS FAILED` although every test that runs passes, the update loader's and the installers' among them.
+`sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it, and `sh tests/quick_tests.sh` runs the kid simulator, plain and under the sanitizers, with the tests of the release tooling and of the web pages, in about a minute.
 
-`python3 web/kidfm/make_site.py build/felucca.fwsc 1.0 docs` rebuilds the site in `docs/` (the page GitHub Pages serves) from the package and `KIDFM.md`.
+`python3 web/kidfm/make_site.py build/felucca.fwsc 1.0 /tmp/site` builds the site (the front page, the manual, the disclaimer and the installer) around a package. The published site is built that way by GitHub Actions from the package of the latest release, so it is not kept in this tree.
+
+GitHub Actions builds the firmware and runs the quick tests on every pull request, runs the whole suite on every merge to `main`, and makes the releases. A pull request is merged as one commit that takes its title, which is written as a [Conventional Commits](https://www.conventionalcommits.org/) subject such as `feat(jam): a ninth pad` or `fix: the sweep stops at the top`; the next version number follows from those commits. [BUILDING.md](BUILDING.md#continuous-integration-and-releases) has the details.
 
 The firmware image is within a kilobyte of the size of the FM-1's application slot, so a new feature of any size has to make room first.
 

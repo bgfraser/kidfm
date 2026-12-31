@@ -49,9 +49,23 @@ On Linux x86-64 the toolchain runs natively and Docker is not needed.
 `JIELI_TOOLCHAIN` and `AC79_SDK` override the default locations
 (`~/.jieli/toolchain`, `~/fw-AC79_AIoT_SDK`).
 
-`./build.sh --release 0.9-beta` makes a release build: the version string becomes `KIDFM 0.9-BETA` and the
-package is `build/kidfm-0.9-beta.fwsc`. The package identity is kidfm's own, `FM-1_54336`, in every build
-(SLOOP's release builds are `FM-1_9XY`).
+`./build.sh --release 1.2.0` makes a release build: the version string becomes `KIDFM 1.2.0` and the
+package is `build/kidfm-1.2.0.fwsc` (`1.2.0-beta` gives `KIDFM 1.2.0-BETA`). A build without `--release`
+calls itself `KIDFM DEV`. The package identity is kidfm's own, `FM-1_54336`, in every build (SLOOP's release
+builds are `FM-1_9XY`).
+
+The SLOOP menu shows the build date. With `SOURCE_DATE_EPOCH` set (seconds since 1970, UTC) the build uses that
+date in place of the day's, so one commit gives the same package on any day and on any machine. A release is
+built with the date of its commit, and can be rebuilt to compare:
+
+```
+git checkout v1.2.0
+SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) ./build.sh --release 1.2.0
+shasum -a 256 build/kidfm-1.2.0.fwsc     # the SHA-256 in the release's notes
+```
+
+`FELUCCA_STRICT=1` stops the build where it would otherwise carry on with a warning: SDK files that differ
+from the reference, or a flash so full that the boot logo is swapped for text.
 
 Build options (environment, `0` or `1`; defaults in `firmware/src/felucca.c`):
 
@@ -88,6 +102,78 @@ to the idle + drums mix, counted by the kernel on macOS and under callgrind on L
 valgrind is installed (exact, about 45 s more); without either it is timed, a rough check.
 After an intended change of the sound, `GOLDEN_UPDATE=1 sh tests/run_tests.sh` rewrites
 the hashes; `BUDGET_UPDATE=1` does the same for the cost files.
+
+`tests/quick_tests.sh` is the short version, about a minute: the kid mode's simulator, plain and under
+AddressSanitizer and UBSan, the tests of the release tooling (`tests/next_version_test.py`), and the web page
+tests when Node.js is there.
+
+## Continuous integration and releases
+
+The workflows are in `.github/workflows/`. They run on GitHub's `ubuntu-24.04` runners, where JieLi's toolchain
+runs as it is. `.github/actions/setup` installs what a build needs, each download pinned and checked: Pillow by
+the hash of its wheel, the toolchain by its SHA-256, the SDK by the commit of its tag. The actions themselves are
+pinned to commits.
+
+| Workflow | When | What |
+| --- | --- | --- |
+| `ci.yml` | a pull request is opened or updated | builds the firmware, runs `tests/quick_tests.sh` |
+| `ci.yml` | a merge to `main` | builds the firmware, runs the whole suite, `tests/run_tests.sh` |
+| `pr-title.yml` | a pull request is opened, updated or renamed | checks that its title is a Conventional Commits subject |
+| `release.yml` | run by hand | works out the next version, builds and tests that release, tags and publishes it |
+| `site.yml` | after a release, or run by hand | builds the site around a release's package and deploys it to GitHub Pages |
+
+Each run of `ci.yml` keeps its package for two weeks (`kidfm-dev-<commit>`, a `KIDFM DEV` build).
+
+### Commit messages and versions
+
+A pull request is merged by squashing, as one commit that takes the pull request's title, so the title is what
+counts. It is a [Conventional Commits](https://www.conventionalcommits.org/) subject: a type, a scope in brackets
+if wanted, a colon and what changed.
+
+| Subject | Moves |
+| --- | --- |
+| `fix: …`, `perf: …`, `revert: …` | the patch number: 1.2.0 becomes 1.2.1 |
+| `feat: …` | the minor number: 1.2.1 becomes 1.3.0 |
+| a `!` before the colon (`feat!: …`), or a `BREAKING CHANGE:` footer | the major number: 1.3.0 becomes 2.0.0 |
+| `docs:`, `test:`, `ci:`, `build:`, `chore:`, `refactor:`, `style:` | nothing |
+
+`tools/next_version.py next` prints the version that the commits since the last `v*` tag give, and stops when
+none of them moves it. The two-part tags of the first releases count as `X.Y.0`, so the release after `v1.0` is
+`v1.0.1` or `v1.1.0`. A breaking change is one a family would notice in a bad way: songs or settings that no
+longer open, or a button that does something else.
+
+### Making a release
+
+Actions > release > Run workflow, on `main`. The workflow refuses anyone but the repository's owner and any
+branch but `main`.
+
+1. Run it as it starts, with **dry_run** ticked. It works out the version (or takes the step chosen under
+   **bump**), builds that release, runs the whole suite on it, and stops there. The package is kept with the run
+   and its SHA-256 is in the run's summary.
+2. Download that package and try it on an FM-1. No workflow can do this part.
+3. Run it again with **dry_run** unticked. It builds the same commit to the same bytes (the SHA-256 in the summary
+   is the one of step 1), signs a build attestation for the package, tags the commit `vX.Y.Z`, publishes the
+   release with notes made from the commits, and deploys the site with the new package.
+
+The job that tags and publishes runs none of the repository's code: it only signs and uploads what the build job
+made. Anyone can check where a released package came from with
+`gh attestation verify kidfm-X.Y.Z.fwsc --repo bgfraser/kidfm`.
+
+What a release says has been tried on hardware is in `README.md` (Status) and `DISCLAIMER.md`, which are edited by
+hand in the pull requests before it. `site.yml`, run by hand, puts the site up again with the latest release's
+package and the pages as they are on `main`, for a correction to the manual between releases.
+
+### Repository settings
+
+The workflows rely on settings that live outside the tree; `.github/rulesets/` has the three rulesets as GitHub
+exports and imports them (Settings > Rules > Rulesets > Import a ruleset).
+
+- `main-owner-only.json`: only the repository's owner can change `main`.
+- `main-pull-requests.json`: `main` changes by a squashed pull request whose two checks (`build and test`,
+  `conventional title`) have passed; no force push, no deletion.
+- `release-tags.json`: a `v*` tag is not moved or deleted once made.
+- Pull requests: squash merging only, the commit taking the pull request's title.
+- Pages: deployed by GitHub Actions (`site.yml`), not from a branch.
 
 ## Browser audio preview
 

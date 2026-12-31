@@ -1,0 +1,92 @@
+# The site (GitHub Pages): the front page, the manual, the disclaimer and the browser installer, made by
+# web/kidfm/make_site.py from the pages on main and the package of a release, taken from the release itself and
+# checked against its SHA256SUMS. The release workflow calls this after publishing; run by hand (by the owner, on
+# main) it puts the site up again with the latest release, for a change to the pages between releases.
+name: site
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release whose package the installer offers (empty: the latest)"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Only the owner, only on main
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ "$ACTOR" != "$OWNER" ] || [ "$TRIGGERING_ACTOR" != "$OWNER" ]; then
+            echo "::error::the site is put up by the repository's owner ($OWNER), not by $TRIGGERING_ACTOR"; exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::the site is made from main, not from $GITHUB_REF"; exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The release's package (checked against its SHA256SUMS)
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.tag }}
+        run: |
+          TAG="$WANTED"
+          [ -n "$TAG" ] || TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::$TAG is not a release tag (vX.Y.Z)"; exit 1; }
+          VERSION="${TAG#v}"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release" \
+              --pattern "kidfm-$VERSION.fwsc" --pattern SHA256SUMS
+          (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: The pages around it
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: python3 web/kidfm/make_site.py "$RUNNER_TEMP/release/kidfm-$VERSION.fwsc" "$VERSION" "$RUNNER_TEMP/site"
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
