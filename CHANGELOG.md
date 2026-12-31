@@ -1,6 +1,8 @@
 # Changelog
 
-kidfm's versions. Each is SLOOP 2.8.5 with the kid mode on top; SLOOP's own history is in `README-SLOOP.md` and in the git log.
+kidfm's versions up to 1.0. Each is SLOOP 2.8.5 with the kid mode on top; SLOOP's own history is in `README-SLOOP.md` and in the git log.
+
+After 1.0 the versions are numbered X.Y.Z and each [release](https://github.com/bgfraser/kidfm/releases) carries its own notes, made from the commits since the one before (see *Continuous integration and releases* in `BUILDING.md`).
 
 ## 1.0 (2026-12-31)
 

@@ -1,0 +1,95 @@
+# What ./build.sh and the tests need on a GitHub runner (ubuntu-24.04, x86-64, where JieLi's toolchain runs as it
+# is): Python with Pillow, the toolchain, and the three files of JieLi's AC79 SDK that go into a package. Everything
+# downloaded is pinned and checked before it is used; to move a pin, check the new file and change it here.
+#   JIELI_URL  where https://pkgman.jieliapp.com/s/linux-toolchain (tools/get_toolchain.sh) leads today
+#   PILLOW     the wheel for Python 3.12 on x86-64 Linux, its hash as PyPI gives it
+#   SDK        the tag BUILDING.md names, and the commit it is at
+name: kidfm build setup
+description: Python with Pillow, JieLi's toolchain and the SDK files of a package, pinned and checked
+
+inputs:
+  cache:
+    description: keep the toolchain in the Actions cache between runs (a release downloads it afresh)
+    default: "true"
+  full-tests:
+    description: also what the whole host suite uses (valgrind, and a kernel setting for ThreadSanitizer)
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+      with:
+        python-version: "3.12"
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+      with:
+        node-version: "24"
+
+    - name: Pillow (pinned, hash-checked)
+      shell: bash
+      env:
+        PILLOW: pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+      run: |
+        echo "$PILLOW" > "$RUNNER_TEMP/requirements.txt"
+        python3 -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/requirements.txt"
+
+    - name: JieLi toolchain, from the cache
+      id: toolchain
+      if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
+      with:
+        path: ~/.jieli
+        key: jieli-toolchain-a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd
+
+    - name: JieLi toolchain (its SHA-256 checked)
+      if: steps.toolchain.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        JIELI_URL: https://jl-update.oss-cn-shenzhen.aliyuncs.com/jieli-linux-toolchains-20260730.1.tar.xz
+        JIELI_SHA256: a1545cddbc451a06bac43eb5cd96d831470c42a97c5c0b1f98879a20fc7647bd
+      run: |
+        rm -rf ~/.jieli && mkdir -p ~/.jieli
+        curl --proto '=https' -fL --retry 3 -o "$RUNNER_TEMP/jieli.tar.xz" "$JIELI_URL"
+        echo "$JIELI_SHA256  $RUNNER_TEMP/jieli.tar.xz" | sha256sum -c -
+        tar -xJf "$RUNNER_TEMP/jieli.tar.xz" -C ~/.jieli
+        TC="$(ls -d ~/.jieli/jieli-linux-toolchains-* | sort | tail -1)"
+        ln -sfn "$(basename "$TC")" ~/.jieli/toolchain
+
+    - name: JieLi AC79 SDK, the three files of a package (a fixed tag, its commit checked)
+      shell: bash
+      env:
+        SDK_URL: https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git
+        SDK_TAG: AC79NN_SDK_V1.2.1_2023-12-13
+        SDK_COMMIT: d179b4484759423312073f5fbb232501aa491047
+      run: |
+        for i in 1 2 3; do                     # (gitee.com drops a clone now and then: try again)
+          rm -rf ~/fw-AC79_AIoT_SDK
+          git clone --quiet --depth 1 --filter=blob:none --sparse -c advice.detachedHead=false \
+              --branch "$SDK_TAG" "$SDK_URL" ~/fw-AC79_AIoT_SDK &&
+            git -C ~/fw-AC79_AIoT_SDK sparse-checkout set --no-cone /cpu/wl82/tools/uboot.boot \
+              /cpu/wl82/tools/cfg_tool.bin /cpu/wl82/tools/cfg/eq_cfg_hw.bin && break
+          sleep 20
+        done
+        test "$(git -C ~/fw-AC79_AIoT_SDK rev-parse HEAD)" = "$SDK_COMMIT" \
+            || { echo "::error::the SDK's tag $SDK_TAG is not at $SDK_COMMIT"; exit 1; }
+
+    # valgrind: the suite counts the CPU budget under callgrind (exact; timed, it would depend on the runner's load).
+    # mmap_rnd_bits: gcc 13's ThreadSanitizer stops at start ("unexpected memory mapping") above 28 bits.
+    - name: What the whole host suite uses besides (valgrind, ThreadSanitizer's address space)
+      if: inputs.full-tests == 'true'
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends valgrind
+        sudo sysctl -w vm.mmap_rnd_bits=28
+
+    - name: Where the build finds them
+      shell: bash
+      run: |
+        test -x ~/.jieli/toolchain/pi32v2/bin/clang
+        test -f ~/fw-AC79_AIoT_SDK/cpu/wl82/tools/uboot.boot
+        {
+          echo "JIELI_TOOLCHAIN=$HOME/.jieli/toolchain"
+          echo "AC79_SDK=$HOME/fw-AC79_AIoT_SDK"
+          echo "FELUCCA_STRICT=1"
+        } >> "$GITHUB_ENV"

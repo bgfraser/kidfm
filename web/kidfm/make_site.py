@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 bgfraser (kidfm). The package checks and the way the installer page is assembled follow
 # SLOOP's web/make_site.py (Copyright (C) 2026 Leo Kuroshita, Hügelton Instruments; isod89).
-"""Make kidfm's site (GitHub Pages, served from docs/):
+"""Make kidfm's site (GitHub Pages, deployed by .github/workflows/site.yml):
 
   index.html                 the front page                  (web/kidfm/index.html)
   install/index.html         the installer: SLOOP's update logic (web/fm1pkg.js, web/fm1ota.js inlined) with

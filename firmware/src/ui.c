@@ -3,7 +3,7 @@
 /* Felucca user interface. Four columns map to KNOB 1..4. Rendering is lazy:
  * every element remembers what it last drew and is redrawn only on change. */
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "KIDFM 1.0"    /* (kidfm) a firmware for children, a fork of SLOOP 2.8.5 (based on Felucca) */
+#define FELUCCA_VERSION "KIDFM DEV"    /* (kidfm) a build that is not a release; build.sh --release X.Y.Z names one */
 #endif
 /* (kidfm) the kid mode (kid.c): a simple panel over SLOOP, which stays whole behind the grown-up menu. 0 builds
  * SLOOP without it (the host tests of the SLOOP screens); felucca.c builds it in */

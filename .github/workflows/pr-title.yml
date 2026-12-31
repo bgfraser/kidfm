@@ -1,0 +1,26 @@
+# A pull request is merged as one commit that takes its title, and the release workflow reads the next version from
+# those commits (tools/next_version.py): so the title has to be a Conventional Commits subject, such as
+# "feat(jam): a ninth pad" or "fix: the sweep stops at the top".
+name: pr title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  conventional:
+    name: conventional title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The title as a commit subject
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 tools/next_version.py lint "$TITLE"

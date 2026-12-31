@@ -28,7 +28,10 @@ OUT=build/host
 mkdir -p "$OUT"
 CC="${CC:-cc} -O1 -Wall -Wno-unused-function"
 fail=0
-run() { echo "== $1"; shift; "$@" || fail=1; }
+failed=
+# (kidfm) a test that fails is named, there and at the end: a workflow's log is long
+run() { name=$1; echo "== $name"; shift; "$@" || { fail=1; failed="$failed
+  $name"; echo "!! FAILED: $name"; }; }
 
 [ -f build/felucca.fwsc ] || { echo "run ./build.sh first"; exit 1; }
 # the generated headers the FM6 engine needs (tools/build.py generate() makes them too; no Pillow needed)
@@ -200,12 +203,17 @@ run "regression: target cost of the render loops" python3 tests/target_budget.py
 run "the render split over the two cores: every mode of the second core's host double (tests/cpu1_modes.sh)" sh tests/cpu1_modes.sh
 
 run "installer CLI (fm1_install.py) against a simulated FM-1" python3 tests/install_test.py
+run "(kidfm) the version from the commit messages: subjects, bumps, tags, the release's notes" python3 tests/next_version_test.py
 run "the offline editor (one file, nothing next to it); the offline site (sw.js, manifest)" python3 tests/site_test.py
 
 if command -v node >/dev/null 2>&1; then
     run "web pages: editor protocol, samples, packages, update protocol" node web/test_web.mjs
-    rm -rf "$OUT/pwa-site" && python3 web/make_site.py build/felucca.fwsc 2.7 "$OUT/pwa-site" >/dev/null &&
+    # (kidfm) SLOOP's site is made from SLOOP's own packages (FM-1_9xx) and kidfm does not publish it; kidfm's is web/kidfm
+    if rm -rf "$OUT/pwa-site" && python3 web/make_site.py build/felucca.fwsc 2.7 "$OUT/pwa-site" >/dev/null 2>&1; then
         run "the site without internet in Chromium (skipped without Playwright)" node tests/pwa_test.mjs "$OUT/pwa-site"
+    else
+        echo "== skip SLOOP's site without internet (web/make_site.py does not take a kidfm package)"
+    fi
 else
     echo "== skip web tests (no node)"
 fi
@@ -215,4 +223,4 @@ fi
 if [ -f build/preview/sloop-preview.wasm ]; then
     run "the editor's audio preview: WASM == host, all 12 engines" sh tests/run_preview_tests.sh
 fi
-[ $fail -eq 0 ] && echo "ALL HOST TESTS PASSED" || { echo "HOST TESTS FAILED"; exit 1; }
+[ $fail -eq 0 ] && echo "ALL HOST TESTS PASSED" || { echo "HOST TESTS FAILED:${failed:- (a test did not compile)}"; exit 1; }
