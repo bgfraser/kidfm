@@ -142,8 +142,8 @@ back, and what has been tried on a real FM-1.
 | --- | --- |
 | `{file}` | `{sha}` |
 
-GitHub Actions built this package from the `v{version}` tag and ran the host test suite on that build{run}; no FM-1 \
-takes part in that. Its build provenance is attested: `gh attestation verify {file} --repo {repo}`. kidfm is \
+GitHub Actions built this package from the `v{version}` tag{run}, and the host test suite passed on that commit; \
+no FM-1 takes part in that. Its build provenance is attested: `gh attestation verify {file} --repo {repo}`. kidfm is \
 GPL-3.0-only, built on [SLOOP](https://github.com/isod89/sloop-fm1) by isod89 and \
 [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita, Hügelton Instruments.
 """
