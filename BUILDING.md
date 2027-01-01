@@ -120,6 +120,7 @@ pinned to commits.
 | `ci.yml` | a merge to `main` | builds the firmware, runs the whole suite, `tests/run_tests.sh` |
 | `pr-title.yml` | a pull request is opened, updated or renamed | checks that its title is a Conventional Commits subject |
 | `release.yml` | run by hand | works out the next version, builds and tests that release, tags and publishes it |
+| `publish.yml` | started by `release.yml`, on the new tag | has the package built and signed by the hub's shared workflow, and attached to the release |
 | `site.yml` | after a release, or run by hand | builds the site around a release's package and deploys it to GitHub Pages |
 
 Each run of `ci.yml` keeps its package for two weeks (`kidfm-dev-<commit>`, a `KIDFM DEV` build).
@@ -152,17 +153,38 @@ branch but `main`.
    in the run's summary.
 2. Download that package and try it on an FM-1. No workflow can do this part.
 3. Run it again with **dry_run** unticked. It builds the same commit to the same bytes (the SHA-256 in the summary
-   is the one of step 1), signs a build attestation for the package, tags the commit `vX.Y.Z`, publishes the
-   release with notes made from the commits, and deploys the site with the new package.
+   is the one of step 1), tags the commit `vX.Y.Z` with a release that has the notes made from the commits, and
+   starts `publish.yml` on that tag. There the package is built once more, signed and attached to the release.
+   `release.yml` waits for that, checks that the release's package is its own to the byte and that the signature
+   holds, marks the release as the latest, and deploys the site with the new package.
 
 The whole suite runs once for a commit. `ci.yml` ran it when the commit was merged, on a build that differs from
 the release in its version text alone, so a release run whose commit has that run green builds the release, runs
 `tests/quick_tests.sh` on it and is done in a few minutes; its summary links the run it relied on. When there is
 no such run, because it is still going, failed or was cancelled, the release run runs the whole suite itself.
 
-The job that tags and publishes runs none of the repository's code: it only signs and uploads what the build job
-made. Anyone can check where a released package came from with
-`gh attestation verify kidfm-X.Y.Z.fwsc --repo bgfraser/kidfm`.
+The package of a release is built and signed by [fm1-build](https://github.com/zvenson/fm1-build), the shared
+workflow of [The Firmware Hub](https://thefirmwarehub.com/), which `publish.yml` calls. The hub shows a firmware as
+built from source only when that workflow signed its package, for a tag: a project's own workflow could put anything
+into the file, and the shared one only checks out the tagged source, installs the pinned toolchain and runs
+`build.sh`. `publish.yml` gives it the SHA-256 of the package `release.yml` built and tested as its test, so a package
+of any other bytes is neither signed nor released. kidfm's own workflows sign nothing, so a package has the one
+attestation (that of 1.0.1 is by `release.yml` itself, which the hub does not count). Anyone can check where a
+released package came from with
+
+```sh
+gh attestation verify kidfm-X.Y.Z.fwsc --repo bgfraser/kidfm \
+    --signer-workflow zvenson/fm1-build/.github/workflows/build.yml
+```
+
+The shared workflow is called by its tag (`@v2`) where every other action is pinned to a commit: the hub trusts it by
+that tag, which is part of the signature, and its maker does not move a tag. The jobs that can write to the
+repository run none of its code.
+
+If `publish.yml` fails, the tag and a release without a package are there already. Run the failed jobs of the
+`release.yml` run again (it leaves the release as it is and starts `publish.yml` once more), or run `publish.yml` by
+hand on the tag with the SHA-256 from the release's notes. A tag is not moved or deleted, so a release that cannot be
+completed is deleted by hand and its number is passed over.
 
 What a release says has been tried on hardware is in `README.md` (Status) and `DISCLAIMER.md`, which are edited by
 hand in the pull requests before it. `site.yml`, run by hand, puts the site up again with the latest release's

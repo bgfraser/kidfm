@@ -23,31 +23,34 @@ kidfm powers the FM-1 on in a *kid mode*: four coloured tracks, one button to re
 | **MAGIC** | GLO makes up a pattern that fits the track and the other parts. Hold it for a whole new song. |
 | **STEPS** | A sixteen-step grid: black keys pick a drum or a note, white keys place it. |
 | **JAM** | Eight wide pads across the keyboard: REPEAT, STUTTER, REVERSE, DIVE, RISE, ECHO, ROBOT, SQUEAK. Hold a key and the whole band goes through the effect. |
-| **SONGS** | Four slots on the track buttons: press to play, hold to save. Work in progress is kept by itself. |
+| **SONGS** | Four slots on the track buttons: press to play, hold to save, and a loop that is playing keeps playing while it is saved. Hold REC there for a new song, and once more to clear the saved one. Work in progress is kept by itself. |
 | **Oops** | EDIT undoes the last thing, including a cleared track. |
 
-And for the grown-up, behind **OCT− + OCT+ + HOME** held for three seconds: a volume ceiling, the scale and key, the loop length, MAGIC on or off, an auto stop, which of SLOOP's 27 effects sits on each JAM pad, and a switch to the full SLOOP.
+And for the grown-up, behind **OCT− + OCT+ + HOME** held for three seconds: a volume ceiling, the scale and key, the loop length, MAGIC on or off, an auto stop, a swing for a bouncier groove, which of SLOOP's 27 effects sits on each JAM pad, and a switch to the full SLOOP.
 
 <p>
 <img src="assets/kidfm/tracks.png" width="160" alt="The tracks screen">
+<img src="assets/kidfm/first-loop.png" width="160" alt="The first loop of an empty song: press REC again to loop what was played">
 <img src="assets/kidfm/recording.png" width="160" alt="Recording a loop">
 <img src="assets/kidfm/steps.png" width="160" alt="The STEPS grid on the drum track">
 <img src="assets/kidfm/jam.png" width="160" alt="The JAM screen with RISE held">
 <img src="assets/kidfm/keep.png" width="160" alt="Holding SAVE to keep what was just played">
+<img src="assets/kidfm/clear-song.png" width="160" alt="Holding REC on the SONGS screen to clear a saved song">
 <img src="assets/kidfm/grown-ups.png" width="160" alt="The grown-ups menu">
+<img src="assets/kidfm/swing.png" width="160" alt="The grown-ups menu scrolled to the JAM pads and SWING">
 </p>
 
 The full manual is **[KIDFM.md](KIDFM.md)**, also on the [site](https://bgfraser.github.io/kidfm/manual/).
 
 ## Status
 
-kidfm is a young project by one parent for their own children. Version 1.0 is the firmware of 0.7, the release that gave kidfm a package identity of its own, under a new version number; the two differ in nothing else.
+kidfm is a young project by one parent for their own children. Since 1.0 its versions are made by GitHub Actions from this repository, and each [release](https://github.com/bgfraser/kidfm/releases) says what it changed.
 
-- It has been used on **one FM-1** (the older unit with the Puya P25Q80 flash chip), which has [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4. Versions 0.1 to 0.6 were installed there over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher).
-- Newer FM-1 units with the UC25HQ80 flash chip are supported by the SLOOP 2.8.5 code kidfm is built on, but kidfm itself has not been tried on one.
-- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On that FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. kidfm 1.0 was then installed over 0.7 the same way; the USB connection dropped once during that install as well, and pressing Install again finished it. These runs used local copies of the page, before each version was published.
+- It has been used on **two FM-1 units**, both with [m-bootloader](https://github.com/jvitkauskas/m-bootloader) 2.4. Nearly all of that use is on the first, an older unit with the Puya P25Q80 flash chip, where every version has run; versions 0.1 to 0.6 were installed there over SLOOP 2.8 through [M-Flasher](https://github.com/jvitkauskas/m-flasher).
+- The second is a **newer unit with the UC25HQ80 flash chip**, which the SLOOP 2.8.5 code kidfm is built on supports. kidfm 1.1.0 was installed on it from the published installer page, first through m-bootloader's MIDI MODE over another custom firmware and then again over the running kidfm, in under a minute each time, and it started and answered the installer with its identity afterwards. That is one unit and a few installs, so it is far less tried than the older one.
+- The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On the first FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute, and every version since over the one before. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. The USB connection dropped once during the install of 1.0 as well, and pressing Install again finished it. On that unit these runs used local copies of the page, before each version was published.
 - **Leaving kidfm** was tried too: SLOOP 2.8.5 installed over it from [The Firmware Hub](https://thefirmwarehub.com/). The official V15 went on through m-bootloader's MIDI MODE; with kidfm running normally the install was refused, with nothing written (see *Going back and rescue*).
-- None of this has been tried on an FM-1 with the stock bootloader, or on a unit with the UC25HQ80 flash chip. If you install kidfm on one, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
+- None of this has been tried on an FM-1 with the stock bootloader. If you install kidfm on one, or on any unit where something goes differently, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
 - The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer.
 
 ## Install
@@ -68,14 +71,14 @@ This is the route every kidfm version was installed by during development. On an
 
 ### With Python
 
-`python tools/fm1_install.py kidfm-1.0.fwsc` is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
+`python tools/fm1_install.py kidfm-X.Y.Z.fwsc` (the package of the release) is SLOOP's command-line installer (it needs `pip install mido python-rtmidi`). It speaks the same protocol as the browser installer but, unlike it, has not yet been tried with a kidfm package on a real unit.
 
 ### Going back and rescue
 
 kidfm keeps SLOOP's storage formats, update loader and rescue paths, so the ways back are SLOOP's. What it can open is SLOOP's too: songs, presets and samples saved by SLOOP open in kidfm as they do in SLOOP 2.8.5, while those made under the official firmware or an unrelated custom firmware do not, and that firmware's data may be overwritten, so back up first.
 
 - **To SLOOP:** install SLOOP from [its installer](https://isod89.github.io/sloop-fm1/). Songs made in kidfm are ordinary SLOOP 2.8.5 projects, and the settings, samples and presets stay.
-- **To the official firmware:** use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from m-vave.com, as [SLOOP's README](README-SLOOP.md#going-back) describes. The official firmware cannot open SLOOP or kidfm songs. If your FM-1 has m-bootloader, start its MIDI MODE first (hold **PLAY** while switching on): running normally, kidfm, like SLOOP, refuses M-VAVE's update loader on such a unit and writes nothing, because that loader would overwrite the bootloader area. Through MIDI MODE the official V15 went onto the test unit from The Firmware Hub's page.
+- **To the official firmware:** use M-VAVE's own updater, M-UPGRADE, with the official FM-1 firmware from m-vave.com, as [SLOOP's README](README-SLOOP.md#going-back) describes. The official firmware cannot open SLOOP or kidfm songs. If your FM-1 has m-bootloader, start its MIDI MODE first (hold **PLAY** while switching on): running normally, kidfm, like SLOOP, refuses M-VAVE's update loader on such a unit and writes nothing, because that loader would overwrite the bootloader area. Through MIDI MODE the official V15 went onto the first test unit from The Firmware Hub's page.
 - **An install was cut off:** the FM-1 stays in update mode; press Install again and it finishes.
 - **kidfm no longer starts:** hold **OCT−** alone while switching on for *USB RESCUE*, then install again.
 - **The FM-1 no longer starts at all:** recovery needs the chip's download mode ([M-Flasher](https://github.com/jvitkauskas/m-flasher)) or an [FM-1-transporter](https://github.com/kurogedelic/FM-1-transporter).
@@ -88,7 +91,7 @@ For a child's unit it is worth saving a full flash backup with M-Flasher before 
 | --- | --- |
 | [KIDFM.md](KIDFM.md) | The kidfm manual: every control, the screens, the grown-ups menu, what changed from SLOOP. |
 | [DISCLAIMER.md](DISCLAIMER.md) | Risks, warranty, and what kidfm does and does not promise for children. |
-| [CHANGELOG.md](CHANGELOG.md) | What each kidfm version added. |
+| [CHANGELOG.md](CHANGELOG.md) | What each kidfm version up to 1.0 added; later versions carry their notes on the [releases](https://github.com/bgfraser/kidfm/releases) page. |
 | [README-SLOOP.md](README-SLOOP.md), [GUIDE.md](GUIDE.md), [SLOOP.md](SLOOP.md) | SLOOP's own documentation, for the FULL SLOOP mode. |
 | [BUILDING.md](BUILDING.md) | Building and testing the firmware (SLOOP's instructions), and how the checks and the releases run. |
 | [LICENSING.md](LICENSING.md) | Licences of the code, the samples and the fonts. |
@@ -104,7 +107,7 @@ build/host/kid_sim build/host        # checks, and screenshots as build/host/kid
 
 `sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it, and `sh tests/quick_tests.sh` runs the kid simulator, plain and under the sanitizers, with the tests of the release tooling and of the web pages, in about a minute.
 
-`python3 web/kidfm/make_site.py build/felucca.fwsc 1.0 /tmp/site` builds the site (the front page, the manual, the disclaimer and the installer) around a package. The published site is built that way by GitHub Actions from the package of the latest release, so it is not kept in this tree.
+`python3 web/kidfm/make_site.py build/felucca.fwsc 1.2.0 /tmp/site` builds the site (the front page, the manual, the disclaimer and the installer) around a package. The published site is built that way by GitHub Actions from the package of the latest release, so it is not kept in this tree.
 
 GitHub Actions builds the firmware and runs the quick tests on every pull request, runs the whole suite on every merge to `main`, and makes the releases. A pull request is merged as one commit that takes its title, which is written as a [Conventional Commits](https://www.conventionalcommits.org/) subject such as `feat(jam): a ninth pad` or `fix: the sweep stops at the top`; the next version number follows from those commits. [BUILDING.md](BUILDING.md#continuous-integration-and-releases) has the details.
 
@@ -119,7 +122,7 @@ kidfm is a thin layer on other people's work, and nearly all of what you hear is
 - **[M-Flasher](https://github.com/jvitkauskas/m-flasher)** and **[m-bootloader](https://github.com/jvitkauskas/m-bootloader)** by jvitkauskas: how kidfm was installed and backed up during development.
 - The third-party code, samples and fonts listed in [LICENSING.md](LICENSING.md).
 
-kidfm's own code (`firmware/src/kid.c`, the hooks marked `(kidfm)`, `tests/kid_sim.c`, `web/kidfm/`) was written with an AI coding assistant, Claude Code, and checked on the simulator and on a real FM-1. Please do not ask SLOOP's or Felucca's authors for help with kidfm; use this repository's [issues](https://github.com/bgfraser/kidfm/issues).
+kidfm's own code (`firmware/src/kid.c`, the hooks marked `(kidfm)`, `tests/kid_sim.c`, `web/kidfm/`) was written with an AI coding assistant, Claude Code, and checked on the simulator and on real FM-1 units. Please do not ask SLOOP's or Felucca's authors for help with kidfm; use this repository's [issues](https://github.com/bgfraser/kidfm/issues).
 
 ## Licence
 

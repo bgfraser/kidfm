@@ -578,8 +578,15 @@ int main(int argc, char **argv)
     menu_line(4); turn(EN_K1, 1);
     menu_line(7); turn(EN_K1, 1);
     frames(2); ppm("kid-menu-set");
+    menu_line(16); turn(EN_K1, 1); turn(EN_K1, 1);
+    check(kid_cfg.swing == 2u && !strcmp(kid_menu_name(16), "SWING") && !strcmp(kid_menu_val(16), "MEDIUM") &&
+          !strcmp(kid_menu_name(15), "JAM PAD 8") && !strcmp(kid_menu_name(17), "UPDATE MODE"), "SWING, after the pads: MEDIUM");
+    frames(2); ppm("kid-menu-swing");
     tap(B_HOME);
     check(kid_on && kid.scr == KS_MAIN, "HOME: back to the kid mode");
+    check(song.g[G_SWING] == 40, "SWING MEDIUM: the song's swing, in force");
+    song.g[G_SWING] = 0; frames(2);
+    check(song.g[G_SWING] == 40, "a song loaded with another swing: the menu's again");
     check(trk[0].p[P_SCALE] == 1 && trk[0].p[P_ROOT] == 2 && song.g[G_CLOCK] == 1, "NOTES MAJOR, KEY D, CLICK ON: in force");
     tap(B_LFO); tap(B_GLO); frames(2);
     check(trk_len(TDRUM) == 64u, "LOOP 4 BARS: the next MAGIC is four bars long");
@@ -678,7 +685,7 @@ int main(int argc, char **argv)
     {   /* the side record keeps the settings */
         side_rec_t r;
         kid_cfg_t was;
-        kid_cfg.key = 7; kid_cfg.bars = 2;
+        kid_cfg.key = 7; kid_cfg.bars = 2; kid_cfg.swing = 3;
         was = kid_cfg;
         side_fill(&r);
         memset(&kid_cfg, 0, sizeof kid_cfg);
@@ -687,7 +694,7 @@ int main(int argc, char **argv)
         r.kid[3] = 3;
         side_take(&r);
         check(kid_cfg.key == 7, "a record that fails its CRC: not taken");
-        kid_cfg.key = 0; kid_cfg.bars = 0;
+        kid_cfg.key = 0; kid_cfg.bars = 0; kid_cfg.swing = 0;
     }
     {   /* left playing: stopped after five minutes without a touch */
         kid_magic(1); frames(4);

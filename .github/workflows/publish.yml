@@ -1,0 +1,73 @@
+# The package of a release, built and signed on the release's tag by the FM-1 Firmware Hub's shared workflow
+# (https://github.com/zvenson/fm1-build). The hub (thefirmwarehub.com) shows a firmware as "built from source" only
+# when that workflow signed its package, for a tag: it checks out the tagged source, installs the pinned toolchain,
+# runs the build command below, attests the package and attaches it to the tag's release.
+#
+# release.yml starts this on the tag it has just made, and gives it the SHA-256 of the package it built and tested
+# from the same commit. The build is the same to the byte (the build date is the commit's), and the shared workflow
+# runs the check below as its test: a package of another SHA-256 is neither signed nor released.
+# By hand (Actions > publish > Run workflow, on a vX.Y.Z tag) only to try again after a failure: the SHA-256 is in the
+# release's notes.
+#
+# The shared workflow is called by its tag, not by a commit: the hub trusts it by the tag (v1, v2), which is in the
+# signature, and its maker does not move a tag.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: "The SHA-256 the package must have (release.yml gives it)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: a release tag, the owner, a SHA-256
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: A vX.Y.Z tag, started by release.yml or by the owner, with a SHA-256, its release without a package yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.triggering_actor }}
+          OWNER: ${{ github.repository_owner }}
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
+          SHA256: ${{ inputs.sha256 }}
+        run: |
+          if [ "$ACTOR" != "$OWNER" ] && [ "$ACTOR" != "github-actions[bot]" ]; then
+            echo "::error::a package is published by release.yml or by the repository's owner ($OWNER), not by $ACTOR"; exit 1
+          fi
+          if [ "$REF_TYPE" != tag ] || [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::a package is published on a release tag (vX.Y.Z), not on $GITHUB_REF"; exit 1
+          fi
+          [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::sha256 is not a SHA-256 (64 hex digits)"; exit 1; }
+          ASSETS="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[].name] | join(" ")')" \
+              || { echo "::error::there is no release for $TAG: release.yml makes it first"; exit 1; }
+          [ -z "$ASSETS" ] || { echo "::error::the release of $TAG has its files already ($ASSETS)"; exit 1; }
+
+  build:
+    name: build, sign and attach (fm1-build)
+    needs: check
+    permissions:
+      contents: write          # the package onto the tag's release
+      id-token: write          # the attestation's signing identity
+      attestations: write
+    uses: zvenson/fm1-build/.github/workflows/build.yml@v2
+    with:
+      build: SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" FELUCCA_STRICT=1 sh build.sh --release "${GITHUB_REF_NAME#v}"
+      packages: build/kidfm-*.fwsc
+      test: echo "${{ inputs.sha256 }}  build/kidfm-${GITHUB_REF_NAME#v}.fwsc" | sha256sum -c -
