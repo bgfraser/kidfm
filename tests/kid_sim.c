@@ -578,9 +578,10 @@ int main(int argc, char **argv)
     menu_line(4); turn(EN_K1, 1);
     menu_line(7); turn(EN_K1, 1);
     frames(2); ppm("kid-menu-set");
-    menu_line(16); turn(EN_K1, 1); turn(EN_K1, 1);
-    check(kid_cfg.swing == 2u && !strcmp(kid_menu_name(16), "SWING") && !strcmp(kid_menu_val(16), "MEDIUM") &&
-          !strcmp(kid_menu_name(15), "JAM PAD 8") && !strcmp(kid_menu_name(17), "UPDATE MODE"), "SWING, after the pads: MEDIUM");
+    menu_line(8); turn(EN_K1, 1); turn(EN_K1, 1);
+    check(kid_cfg.swing == 2u && !strcmp(kid_menu_name(8), "SWING") && !strcmp(kid_menu_val(8), "MEDIUM") &&
+          !strcmp(kid_menu_name(7), "CLICK") && !strcmp(kid_menu_name(9), "JAM PAD 1") &&
+          !strcmp(kid_menu_name(16), "JAM PAD 8") && !strcmp(kid_menu_name(17), "UPDATE MODE"), "SWING, before the pads: MEDIUM");
     frames(2); ppm("kid-menu-swing");
     tap(B_HOME);
     check(kid_on && kid.scr == KS_MAIN, "HOME: back to the kid mode");
@@ -648,7 +649,7 @@ int main(int argc, char **argv)
         check(!kid_on && !ui.menu, "HOME: SLOOP again");
     }
     combo();
-    menu_line(11); turn(EN_K1, 1);                      /* JAM PAD 4: the effect after its own */
+    menu_line(12); turn(EN_K1, 1);                      /* JAM PAD 4: the effect after its own */
     check(kid_cfg.pad[3] == 1u && KID_JAM_FX[3] == PX_LPF + 1u && fav_dirty, "JAM PAD 4, KNOB 1: the next effect on that pad, kept with the settings");
     frames(2); ppm("kid-menu-pads");
     turn(EN_K1, -1); turn(EN_K1, -1);

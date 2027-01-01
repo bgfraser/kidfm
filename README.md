@@ -37,7 +37,7 @@ And for the grown-up, behind **OCT− + OCT+ + HOME** held for three seconds: a 
 <img src="assets/kidfm/keep.png" width="160" alt="Holding SAVE to keep what was just played">
 <img src="assets/kidfm/clear-song.png" width="160" alt="Holding REC on the SONGS screen to clear a saved song">
 <img src="assets/kidfm/grown-ups.png" width="160" alt="The grown-ups menu">
-<img src="assets/kidfm/swing.png" width="160" alt="The grown-ups menu scrolled to the JAM pads and SWING">
+<img src="assets/kidfm/jam-pads.png" width="160" alt="The grown-ups menu scrolled to the JAM PAD lines">
 </p>
 
 The full manual is **[KIDFM.md](KIDFM.md)**, also on the [site](https://bgfraser.github.io/kidfm/manual/).

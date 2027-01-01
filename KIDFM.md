@@ -96,8 +96,8 @@ Hold **OCT− + OCT+ + HOME** together for three seconds (a countdown shows). SE
 | MAGIC | ON · OFF | |
 | AUTO STOP | 5 MIN · 15 MIN · OFF | |
 | CLICK | OFF · ON | A metronome while recording. |
-| JAM PAD 1 to 8 | any of the 27 effects | The effect on each pad of the JAM screen, left to right. KNOB 1 steps through all 27 in a ring, starting from the pad's own. |
 | SWING | OFF · LIGHT · MEDIUM · HEAVY | Plays every second sixteenth note a little late, for a bouncier groove: lightly, more, or as far as a triplet feel. It holds for every song while the kid mode runs. |
+| JAM PAD 1 to 8 | any of the 27 effects | The effect on each pad of the JAM screen, left to right. KNOB 1 steps through all 27 in a ring, starting from the pad's own. |
 | UPDATE MODE | press REC | Restarts into the chip's update mode (what OCT− + OCT+ held for five seconds does in SLOOP). In kid mode that two-button combination does nothing. |
 
 The settings are stored with SLOOP's own settings and survive power-off. A song made in kid mode is an ordinary SLOOP project: switch MODE to FULL SLOOP to edit it in depth, and back again to hand it over.

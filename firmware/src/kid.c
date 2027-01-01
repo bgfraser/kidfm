@@ -59,10 +59,10 @@ static const char *const KID_ROLE[NTRK] = {"BASS", "CHORDS", "TUNE", "DRUMS"};
 /* STEPS: the eleven black keys (key index) and, on the drum track, the sound of each */
 static const uint8_t KID_BLACK[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 static const uint8_t KID_LANE[11] = {0, 2, 3, 4, 5, 7, 9, 10, 11, 13, 15};   /* kick snare clap hat open rim toms crash shaker bell */
-/* the grown-up menu: a line per byte of kid_cfg_t, in its order (SWING after the pads: the newest), then UPDATE MODE */
+/* the grown-up menu: a line per byte of kid_cfg_t, in its order, then UPDATE MODE */
 #define KID_NCFG 17u
-static const uint8_t KID_CFG_N[KID_NCFG] = {2, 4, 5, 12, 3, 2, 3, 2, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX,
-                                             PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, 4};
+static const uint8_t KID_CFG_N[KID_NCFG] = {2, 4, 5, 12, 3, 2, 3, 2, 4, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX,
+                                             PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX};
 static const uint8_t KID_SWING[4] = {0, 20, 40, 67};                /* SWING -> G_SWING (0 = 50 %, 100 = 75 %): off,
                                                                      * 55 %, 60 %, and 67 %, the triplet's */
 /* JAM: the eight pads' own effects (the grown-up menu's JAM PAD lines count on from them), and every effect's name here */
@@ -652,9 +652,9 @@ UI_SMALL static const char *kid_menu_name(uint32_t i)
     static const char *const N[10] = {"MODE", "MAX VOLUME", "NOTES", "KEY", "LOOP", "MAGIC", "AUTO STOP", "CLICK", "SWING",
                                       "UPDATE MODE"};
     static char pad[] = "JAM PAD 1";
-    if (i < 8u || i >= 16u)
-        return N[i < 8u ? i : i - 8u];
-    pad[8] = (char)('1' + i - 8u);
+    if (i < 9u || i >= KID_NCFG)
+        return N[i < 9u ? i : 9u];
+    pad[8] = (char)('1' + i - 9u);
     return pad;
 }
 UI_SMALL static const char *kid_menu_val(uint32_t i)
@@ -662,14 +662,12 @@ UI_SMALL static const char *kid_menu_val(uint32_t i)
     static const char *const V[] = {"KID", "FULL SLOOP", "70%", "50%", "35%", "100%", "EASY", "EASY MINOR", "MAJOR",
                                     "MINOR", "ALL", "2 BARS", "4 BARS", "1 BAR", "ON", "OFF", "5 MIN", "15 MIN", "OFF",
                                     "OFF", "ON", "OFF", "LIGHT", "MEDIUM", "HEAVY"};
-    static const uint8_t AT[8] = {0, 2, 6, 0, 11, 14, 16, 19};
+    static const uint8_t AT[9] = {0, 2, 6, 0, 11, 14, 16, 19, 21};
     uint32_t v;
     if (i >= KID_NCFG)
         return "PRESS REC";
-    if (i >= 16u)
-        return V[21u + kid_cfg.swing];
-    if (i >= 8u)
-        return KID_FX_NAME[KID_JAM_FX[i - 8u]];
+    if (i >= 9u)
+        return KID_FX_NAME[KID_JAM_FX[i - 9u]];
     v = ((const uint8_t *)&kid_cfg)[i];
     return i == 3u ? N_NOTE[v % 12u] : V[AT[i] + v];
 }

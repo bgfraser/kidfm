@@ -20,8 +20,8 @@ typedef struct {                             /* the grown-up menu's settings (ke
     uint8_t magic_off;                       /* MAGIC: 1 = the pattern maker is off */
     uint8_t stop;                            /* AUTO STOP: 0 = 5 minutes without a touch, 1 = 15, 2 = never */
     uint8_t click;                           /* CLICK: 1 = the metronome while recording */
-    uint8_t pad[8];                          /* JAM PAD 1..8: its effect, counted on from the pad's own (0: that one) */
     uint8_t swing;                           /* SWING: 0 = off, 1 = light, 2 = medium, 3 = heavy (kid.c KID_SWING) */
+    uint8_t pad[8];                          /* JAM PAD 1..8: its effect, counted on from the pad's own (0: that one) */
 } kid_cfg_t;
 static kid_cfg_t kid_cfg;
 static uint8_t kid_on;                       /* the kid mode runs (the panel is kid.c's) */
