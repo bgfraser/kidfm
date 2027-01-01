@@ -60,9 +60,11 @@ static const char *const KID_ROLE[NTRK] = {"BASS", "CHORDS", "TUNE", "DRUMS"};
 static const uint8_t KID_BLACK[11] = {1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25};
 static const uint8_t KID_LANE[11] = {0, 2, 3, 4, 5, 7, 9, 10, 11, 13, 15};   /* kick snare clap hat open rim toms crash shaker bell */
 /* the grown-up menu: a line per byte of kid_cfg_t, in its order, then UPDATE MODE */
-#define KID_NCFG 16u
-static const uint8_t KID_CFG_N[KID_NCFG] = {2, 4, 5, 12, 3, 2, 3, 2, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX,
-                                             PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX};
+#define KID_NCFG 17u
+static const uint8_t KID_CFG_N[KID_NCFG] = {2, 4, 5, 12, 3, 2, 3, 2, 4, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX,
+                                             PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX, PUNCH_NFX};
+static const uint8_t KID_SWING[4] = {0, 20, 40, 67};                /* SWING -> G_SWING (0 = 50 %, 100 = 75 %): off,
+                                                                     * 55 %, 60 %, and 67 %, the triplet's */
 /* JAM: the eight pads' own effects (the grown-up menu's JAM PAD lines count on from them), and every effect's name here */
 static const uint8_t KID_JAM_DEF[8] = {PX_LOOP8, PX_LOOP16, PX_REV, PX_LPF, PX_HPF, PX_ECHO, PX_CRUSH, PX_OCT};
 static const char KID_FX_NAME[PUNCH_NFX][8] = {
@@ -83,8 +85,8 @@ UI_SMALL static uint32_t kid_rand(uint32_t n)
 }
 
 /* ------------------------------------------------------------ settings --- */
-/* what the kid mode keeps true while it runs (a song loaded brings its own key and click): the keys of every part
- * locked to the scale of the menu, no chord mode, the click as the menu says */
+/* what the kid mode keeps true while it runs (a song loaded brings its own key, click and swing): the keys of every
+ * part locked to the scale of the menu, no chord mode, the click and the swing as the menu says */
 UI_SMALL static void kid_lock(void)
 {
     uint32_t i;
@@ -96,6 +98,7 @@ UI_SMALL static void kid_lock(void)
         t->p[P_CHORD] = 0;
     }
     song.g[G_CLOCK] = (int16_t)(kid_cfg.click ? 1 : 0);
+    song.g[G_SWING] = (int16_t)KID_SWING[kid_cfg.swing];
     song.solo = 0;
     if (kid.scr != KS_JAM)
         song.g[G_FILT] = 0;                         /* (JAM's WHOOSH: never left on the song) */
@@ -646,24 +649,25 @@ UI_SMALL static void kid_held(uint32_t b)           /* held to the end */
 }
 UI_SMALL static const char *kid_menu_name(uint32_t i)
 {
-    static const char *const N[9] = {"MODE", "MAX VOLUME", "NOTES", "KEY", "LOOP", "MAGIC", "AUTO STOP", "CLICK", "UPDATE MODE"};
+    static const char *const N[10] = {"MODE", "MAX VOLUME", "NOTES", "KEY", "LOOP", "MAGIC", "AUTO STOP", "CLICK", "SWING",
+                                      "UPDATE MODE"};
     static char pad[] = "JAM PAD 1";
-    if (i < 8u || i >= KID_NCFG)
-        return N[i < 8u ? i : 8u];
-    pad[8] = (char)('1' + i - 8u);
+    if (i < 9u || i >= KID_NCFG)
+        return N[i < 9u ? i : 9u];
+    pad[8] = (char)('1' + i - 9u);
     return pad;
 }
 UI_SMALL static const char *kid_menu_val(uint32_t i)
 {
     static const char *const V[] = {"KID", "FULL SLOOP", "70%", "50%", "35%", "100%", "EASY", "EASY MINOR", "MAJOR",
                                     "MINOR", "ALL", "2 BARS", "4 BARS", "1 BAR", "ON", "OFF", "5 MIN", "15 MIN", "OFF",
-                                    "OFF", "ON"};
-    static const uint8_t AT[8] = {0, 2, 6, 0, 11, 14, 16, 19};
+                                    "OFF", "ON", "OFF", "LIGHT", "MEDIUM", "HEAVY"};
+    static const uint8_t AT[9] = {0, 2, 6, 0, 11, 14, 16, 19, 21};
     uint32_t v;
     if (i >= KID_NCFG)
         return "PRESS REC";
-    if (i >= 8u)
-        return KID_FX_NAME[KID_JAM_FX[i - 8u]];
+    if (i >= 9u)
+        return KID_FX_NAME[KID_JAM_FX[i - 9u]];
     v = ((const uint8_t *)&kid_cfg)[i];
     return i == 3u ? N_NOTE[v % 12u] : V[AT[i] + v];
 }
@@ -1097,7 +1101,7 @@ UI_SMALL static void kid_menu_draw(void)
     cv_text(236 - text_w(&FONT_S, FELUCCA_VERSION), 2, &FONT_S, FELUCCA_VERSION, TE_G3);
     cv_rect(0, 21, 240, 1, TE_G2);
     cv_blit(0, 0);
-    for (i = top; i < top + 9u; i++) {                  /* nine lines of the seventeen, the one picked in sight */
+    for (i = top; i < top + 9u; i++) {                  /* nine lines of the eighteen, the one picked in sight */
         const char *v = kid_menu_val(i);
         uint32_t on = i == kid.msel;
         cv_begin(240, 18, on ? TE_G2 : C_BLACK);

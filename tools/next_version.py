@@ -142,8 +142,10 @@ back, and what has been tried on a real FM-1.
 | --- | --- |
 | `{file}` | `{sha}` |
 
-GitHub Actions built this package from the `v{version}` tag{run}, and the host test suite passed on that commit; \
-no FM-1 takes part in that. Its build provenance is attested: `gh attestation verify {file} --repo {repo}`. kidfm is \
+GitHub built this package from the `v{version}` tag with [fm1-build](https://github.com/zvenson/fm1-build), the \
+FM-1 Firmware Hub's shared build workflow, which signed its build provenance: \
+`gh attestation verify {file} --repo {repo} --signer-workflow zvenson/fm1-build/.github/workflows/build.yml`. \
+The host test suite passed on that commit{run}; no FM-1 takes part in that. kidfm is \
 GPL-3.0-only, built on [SLOOP](https://github.com/isod89/sloop-fm1) by isod89 and \
 [Felucca](https://github.com/hugelton/Felucca) by Leo Kuroshita, Hügelton Instruments.
 """
@@ -155,8 +157,8 @@ def cmd_notes(a):
     owner, name = repo.split("/", 1)
     run = ""
     if os.environ.get("GITHUB_RUN_ID"):
-        run = f" ([the run]({os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/runs/" \
-              f"{os.environ['GITHUB_RUN_ID']}))"
+        run = f" ([the release's run]({os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{repo}/actions/" \
+              f"runs/{os.environ['GITHUB_RUN_ID']}))"
     sys.stdout.write(NOTES.format(version=a.version, previous=a.previous, changes=Path(a.changes).read_text().strip(),
                                   repo=repo, owner=owner, name=name, file=pkg.name, run=run,
                                   sha=hashlib.sha256(pkg.read_bytes()).hexdigest()))

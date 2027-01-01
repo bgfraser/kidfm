@@ -21,11 +21,12 @@ kidfm is free software under the GNU General Public License, version 3. As secti
 
 ## What has and has not been tested
 
-kidfm is a small project with one maintainer and one test device.
+kidfm is a small project with one maintainer and two test devices.
 
 - Every version has run on **one FM-1 with the older Puya P25Q80 flash chip** and m-bootloader 2.4. Versions up to 0.6 were installed there over SLOOP 2.8 with M-Flasher.
-- It has **not** been tried on the newer FM-1 units with the UC25HQ80 flash chip (kidfm inherits SLOOP 2.8.5's support for them), on the Fame MiniFM, or on any other hardware.
-- The browser installer is SLOOP's installer with kidfm's package in it. On that same FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6, and kidfm 1.0 over 0.7, and twice finished an install after the USB connection had been cut part-way through. It has not been tried on an FM-1 with the stock bootloader.
+- On **one newer FM-1 with the UC25HQ80 flash chip** (kidfm inherits SLOOP 2.8.5's support for it) and m-bootloader 2.4, kidfm 1.1.0 was installed twice from the published installer page, once through m-bootloader's MIDI MODE and once over the running kidfm, and started afterwards. It has had far less use there than on the older unit.
+- It has **not** been tried on the Fame MiniFM or on any other hardware.
+- The browser installer is SLOOP's installer with kidfm's package in it. On that same FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6, and each later version over the one before, and twice finished an install after the USB connection had been cut part-way through. It has not been tried on an FM-1 with the stock bootloader.
 - Much of kidfm's own code was written with an AI coding assistant and reviewed and tested by a person on a simulator and on the device. It has not had the years of use that the official firmware or SLOOP have had.
 
 Expect bugs. A bug can lose a song.

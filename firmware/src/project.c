@@ -765,7 +765,7 @@ typedef struct {
                                                     * so 2.2 still reads its part (st_load cuts at its size) */
 } persist_t;
 #if FELUCCA_KID
-_Static_assert(sizeof(side_rec_t) == 104u && sizeof(side_rec_t) <= ST_SIDE_MAX, "the side record: theme, favourites, kid");
+_Static_assert(sizeof(side_rec_t) == 108u && sizeof(side_rec_t) <= ST_SIDE_MAX, "the side record: theme, favourites, kid");
 #else
 _Static_assert(sizeof(side_rec_t) == 80u && sizeof(side_rec_t) <= ST_SIDE_MAX, "the side record: theme, favourites");
 #endif

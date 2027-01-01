@@ -129,7 +129,8 @@ with tempfile.TemporaryDirectory() as tmp:
            "--package", str(pkg))
     ok(r.returncode == 0 and "kidfm 1.1.0 is a firmware" in r.stdout and "## Changes since v1.0" in r.stdout
        and "| `kidfm-1.1.0.fwsc` | `bc4a71180870f7945155fbb02f4b0a2e3faa2a62d6d31b7039013055ed19869a` |" in r.stdout
-       and "{" not in r.stdout and "the run" not in r.stdout, "the release's notes")
+       and "--signer-workflow zvenson/fm1-build/.github/workflows/build.yml" in r.stdout
+       and "{" not in r.stdout and "the release's run" not in r.stdout, "the release's notes")
     r = subprocess.run([sys.executable, TOOL, "notes", "--version", "1.1.0", "--previous", "v1.0", "--changes",
                         "changes.md", "--package", str(pkg)], cwd=repo, capture_output=True, text=True,
                        env={**ENV, "GITHUB_REPOSITORY": "someone/fork", "GITHUB_RUN_ID": "42"})
