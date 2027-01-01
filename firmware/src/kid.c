@@ -11,7 +11,7 @@
  *   SEQ              the STEPS screen: the black keys pick a row (a drum sound, a note), the white keys are the 16
  *                    steps of the bar; OCT- / OCT+ the bar
  *   SAVE             the SONGS screen: tracks 1..4 are four songs, press: play it, held: save into it; REC held: an
- *                    empty song
+ *                    empty song, and held again over it: the save of the song lit cleared
  *   ARP              the notes held ripple up (the arpeggiator on / off)
  *   HOME             back to the tracks (there: every note off)
  *   OCT- OCT+        one octave down / up
@@ -35,6 +35,7 @@ static struct {
     uint8_t prog;                               /* MAGIC: the chords (KID_PROG) when no track tells */
     uint8_t msel;                               /* the grown-up menu's line */
     uint8_t held, hold_done;                    /* the button (B_*) whose tap / hold is timed, NB: none; its hold fired */
+    uint8_t wipe;                               /* SONGS: the song (1..4) whose save goes once the music has stopped */
     uint32_t hold_t0;
     uint32_t sess;                              /* STEPS: the undo session of this visit */
     uint32_t rnd;
@@ -561,6 +562,12 @@ UI_SMALL static void kid_sound(int32_t bank, int32_t s)   /* ALGORITHM / PRESETS
     }
     ui.force = 1;
 }
+/* SONGS, REC held: a song with something in it is emptied and its save stays (0). Held again, over the empty song,
+ * the save of the song lit goes (1..4): two holds, so that a new song after a save does not cost the save */
+UI_SMALL static uint32_t kid_wipe_of(void)
+{
+    return live_sec >= 0 && project_used((uint32_t)live_sec) && project_empty() ? (uint32_t)live_sec + 1u : 0u;
+}
 UI_SMALL static void kid_tap(uint32_t b)            /* a button of two uses let go early: its tap */
 {
     if (b == B_GLO) {
@@ -615,20 +622,23 @@ UI_SMALL static void kid_held(uint32_t b)           /* held to the end */
     } else if (b == B_REC) {
         song.rec = 0;
         rec_wait = 0;
-        if (kid.scr == KS_SONGS) {                      /* an empty song */
+        if (kid.scr == KS_SONGS) {                      /* an empty song; over one, the save of the song lit */
             transport_req = 2;
-            for (i = 0; i < NTRK; i++)
-                kid_clear(i);
-            ui_message("NEW SONG");
+            kid.wipe = (uint8_t)kid_wipe_of();          /* (when stopped: kid_input) */
+            if (!kid.wipe) {
+                for (i = 0; i < NTRK; i++)
+                    kid_clear(i);
+                ui_message("NEW SONG");
+            }
         } else {
             kid_clear(song.sel);
             ui_message("CLEARED");
         }
-    } else if (b <= B_LFO) {                            /* SONGS: save. Stopped, so that it reaches the flash now
-                                                         * (a write stops the audio: project.c sections_flush) */
+    } else if (b <= B_LFO) {                            /* SONGS: save. The music plays on: the song is in RAM at once
+                                                         * and in the flash when the music next stops (a write stops
+                                                         * the audio: project.c sections_flush) */
         char m[8] = "SAVED 1";
         m[6] = (char)('1' + b);
-        transport_req = 2;
         section_store(b);
         ui_message(m);
     }
@@ -744,6 +754,19 @@ UI_SMALL static void kid_input(void)
         lk_r++;
         if (kid.scr == KS_STEPS && (e & 0x80u))
             kid_step_key(e & 0x7Fu);
+    }
+    if (kid.wipe && !transport_req) {                   /* SONGS, REC held over an empty song: stopped by now (an
+                                                         * erase stops the audio: project.c project_erase) */
+        uint32_t w = kid.wipe - 1u;
+        kid.wipe = 0;
+        if (!song.playing) {                            /* (PLAY in between: nothing goes) */
+            char m[] = "SONG 1 CLEARED";
+            m[5] = (char)('1' + w);
+            project_erase(w);
+            if (!project_used(w))                       /* (else its own message: the flash refused) */
+                ui_message(m);
+            ui.force = 1;
+        }
     }
     if (song.playing && kid_cfg.stop != 2u && fm1_ms - ui_input_ms > (kid_cfg.stop ? 900000u : 300000u))
         transport_req = 2;                              /* left playing: stopped, so that the song is kept (the
@@ -1011,7 +1034,7 @@ UI_SMALL static void kid_tracks_draw(void)          /* the four tracks: number, 
 }
 UI_SMALL static void kid_songs_draw(void)
 {
-    uint32_t i, sig = (uint32_t)(live_sec + 1) * 16u + 1u;
+    uint32_t i, sig = (uint32_t)(live_sec + 1) * 16u + 0x100u;   /* (never 0; bits 0..3: the songs saved) */
     for (i = 0; i < 4u; i++)
         sig |= (uint32_t)(project_used(i) != 0) << i;
     if (!ui.force && sig == kid.c_body[0])
@@ -1116,7 +1139,8 @@ UI_SMALL static void kid_draw(void)
             kid.c_dial = ~0u;
             cv_begin(240, 56, C_BLACK);
             te_text_c(120, 2, kid.held == B_GLO ? HOLD[0] : kid.held == B_ARP ? "RIPPLE" : kid.held == B_SAVE ? "KEEP IT" :
-                      kid.held == B_REC ? (kid.scr == KS_SONGS ? "NEW SONG" : HOLD[1]) : HOLD[2], C_WHITE);
+                      kid.held == B_REC ? (kid.scr != KS_SONGS ? HOLD[1] : kid_wipe_of() ? "CLEAR SAVED SONG" : "NEW SONG") : HOLD[2],
+                      C_WHITE);
             cv_rect(4, 24, 232, 22, TE_G1);
             cv_rect(4, 24, (int32_t)(w > 232u ? 232u : w), 22, kid.held == B_GLO || kid.held == B_ARP || kid.held == B_SAVE ? TE_COL[2] : TE_RED);
             cv_blit(0, 184);
@@ -1143,7 +1167,7 @@ UI_SMALL static void kid_draw(void)
         fmt_int(bar + str_len(bar), (int32_t)(trk_len(t) + 15u) / 16);
         kid_text_foot(big, TE_COL[sel], bar, "BLACK KEY: ROW  WHITE: STEP");
     } else if (kid.scr == KS_SONGS) {
-        kid_text_foot("SONGS", C_WHITE, "HOLD REC: NEW", "PRESS: PLAY IT   HOLD: SAVE");
+        kid_text_foot("SONGS", C_WHITE, kid_wipe_of() ? "HOLD REC: CLEAR" : "HOLD REC: NEW", "PRESS: PLAY IT   HOLD: SAVE");
     } else if (kid.scr == KS_JAM) {
         uint32_t on = kid_jam_on();
         int32_t f = song.g[G_FILT];

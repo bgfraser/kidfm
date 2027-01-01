@@ -12,6 +12,20 @@
 #define UI_PAGES_HARNESS_ONLY 1
 #include "ui_pages_test.c"
 static void persist_flush_now(void) {}
+/* the harness's songs 1 and 2 are saved for ever and its erase only counts. Here an erase is project.c's: refused
+ * while the music plays or a stop is still asked for, the song's save gone, and no song lit if it was that one */
+static uint32_t sim_gone;
+static int sim_used(uint32_t i) { return project_used(i) && !((sim_gone >> i) & 1u); }
+static void sim_erase(uint32_t i)
+{
+    if (song.playing || transport_req) { ui_message("STOP BEFORE ERASE"); return; }
+    sim_gone |= 1u << i;
+    if (live_sec == (int8_t)i)
+        live_sec = -1;
+    ui_message("ERASED");
+}
+#define project_used sim_used
+#define project_erase sim_erase
 #include "../firmware/src/kid.c"
 
 static const char *const KID_NAMES[sizeof KID_SND] = {
@@ -400,11 +414,16 @@ int main(int argc, char **argv)
     tap(B_SAVE);
     check(kid.scr == KS_SONGS, "SAVE: the SONGS screen");
     frames(3); ppm("kid-songs");
+    if (!song.playing) { tap(B_PLAY); frames(4); }
     k = sec_stores;
     press(B_ENV); frames(40); ppm("kid-hold-save"); frames(60); release(B_ENV);
     frames(4);
-    check(sec_stores == k + 1u && live_sec == 2 && !song.playing, "track 3 held: saved into song 3, stopped (so that it reaches the flash)");
+    check(sec_stores == k + 1u && live_sec == 2 && song.playing && !transport_req && !strcmp(ui.msg, "SAVED 3"),
+          "track 3 held, the loop playing: saved into song 3, and the music plays on");
     ppm("kid-songs-saved");
+    tap(B_PLAY); frames(4);
+    hold(B_ENV, 1500); frames(4);
+    check(sec_stores == k + 2u && !song.playing, "track 3 held, stopped: saved again, still stopped");
     k = sec_loads;
     tap(B_FX);
     check(sec_loads == k + 1u, "track 1 pressed, stopped: song 1 loaded");
@@ -414,8 +433,41 @@ int main(int argc, char **argv)
     tap(B_PLAY); frames(4);
     tap(B_SCL);
     check(live_req == 1 || live_sec == 1, "playing: song 2 asked for on the next bar");
-    press(B_REC); frames(100); release(B_REC); frames(4);
-    check(project_empty() && !song.playing, "REC held on SONGS: an empty song");
+    frames(40);
+    {   /* REC held: an empty song, the saves as they were; held again over the empty song: the save of the song lit */
+        int32_t lit;
+        check(!project_empty() && live_sec >= 0 && sim_used((uint32_t)live_sec), "(a song with notes, a saved song lit)");
+        lit = live_sec;
+        press(B_REC); frames(40); ppm("kid-hold-new-song"); frames(60); release(B_REC); frames(4);
+        check(project_empty() && !song.playing && !sim_gone && live_sec == lit && !strcmp(ui.msg, "NEW SONG"),
+              "REC held on SONGS: an empty song, stopped; its save is still there, and lit");
+        frames(45); ppm("kid-songs-clear");
+        tap(B_REC); frames(4);
+        check(!sim_gone && !rec_wait && !song.rec, "REC tapped on SONGS: nothing");
+        press(B_REC); frames(40); ppm("kid-hold-clear-save"); frames(60); release(B_REC); frames(4);
+        check(sim_gone == 1u << lit && live_sec < 0 && !sim_used((uint32_t)lit) && ui.msg[5] == '1' + lit &&
+              !strcmp(ui.msg + 6, " CLEARED"), "REC held again, the song empty: the save of the song lit is cleared, none lit");
+        frames(2); ppm("kid-songs-cleared");
+        check((kid.c_body[0] & 15u) == (3u & ~(1u << lit)), "the song cleared is drawn EMPTY, the other saved one SONG");
+        hold(B_REC, 1500); frames(4);
+        check(sim_gone == 1u << lit && !strcmp(ui.msg, "NEW SONG"), "and again, no song lit: an empty song, no other save touched");
+        lit = lit ? 0 : 1;                                  /* the other saved song, loaded (the harness loads no notes) */
+        tap(B_FX + (uint32_t)lit); frames(2);
+        check(live_sec == lit && project_empty(), "(the other saved song lit, the song empty)");
+        tap(B_PLAY); frames(4);
+        kid.wipe = (uint8_t)(lit + 1); frames(3);           /* (as if PLAY came between the hold and the stop) */
+        check(song.playing && !kid.wipe && sim_used((uint32_t)lit) && strcmp(ui.msg, "STOP BEFORE ERASE"),
+              "a clear overtaken by PLAY: nothing goes, nothing said");
+        hold(B_REC, 1500); frames(6);
+        check(!song.playing && sim_gone == 3u && live_sec < 0, "REC held, an empty song playing: stopped first, then its save cleared");
+        sim_gone = 0;                                       /* (songs 1 and 2 saved again, for what follows) */
+        tap(B_PLAY); frames(4);
+        kid.wipe = 1; transport_req = 2; kid_input();       /* (the stop asked for, the audio not there yet) */
+        check(kid.wipe == 1u && !sim_gone, "a clear waits for the stop it asked for");
+        frames(3);
+        check(!song.playing && !kid.wipe && sim_gone == 1u, "and goes once the music has stopped");
+        sim_gone = 0;
+    }
     tap(B_HOME);
     check(kid.scr == KS_MAIN, "HOME: the tracks");
 

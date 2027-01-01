@@ -42,7 +42,11 @@ SEQ opens a grid of the bar: sixteen steps across, eleven rows up. A **black key
 
 ### SONGS
 
-SAVE opens four song slots on the track buttons. Press a slot to play that song (while playing it switches in time, on the next bar); **hold** a slot to save into it, which stops the music for a moment so that the song is written to the FM-1's memory straight away. Holding REC on this screen starts an empty song. The song in progress is also kept by itself whenever the FM-1 is stopped and quiet, and kidfm stops by itself after five minutes without a touch so that this happens even when a child walks away with the loop running.
+SAVE opens four song slots on the track buttons. Press a slot to play that song (while playing it switches in time, on the next bar); **hold** a slot to save into it. The music plays on while a song is saved. The song can be played from its slot at once, and it is written to the FM-1's lasting memory the next time the music stops, a few seconds after it has gone quiet. So stop the music before switching the FM-1 off: a song saved while the music played, and switched off still playing, is lost.
+
+Holding **REC** on this screen starts an empty song and leaves the saved songs as they are. Holding REC again while the song is still empty clears the save of the song that is lit (the bar then says CLEAR SAVED SONG, and the screen SONG 2 CLEARED); EDIT does not bring a cleared save back. Two holds are needed so that starting a new song after saving one never costs the save.
+
+The song in progress is also kept by itself whenever the FM-1 is stopped and quiet, and kidfm stops by itself after five minutes without a touch so that this happens even when a child walks away with the loop running.
 
 ### KEEP
 
