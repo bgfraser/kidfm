@@ -148,12 +148,17 @@ Actions > release > Run workflow, on `main`. The workflow refuses anyone but the
 branch but `main`.
 
 1. Run it as it starts, with **dry_run** ticked. It works out the version (or takes the step chosen under
-   **bump**), builds that release, runs the whole suite on it, and stops there. The package is kept with the run
-   and its SHA-256 is in the run's summary.
+   **bump**), builds that release, tests it, and stops there. The package is kept with the run and its SHA-256 is
+   in the run's summary.
 2. Download that package and try it on an FM-1. No workflow can do this part.
 3. Run it again with **dry_run** unticked. It builds the same commit to the same bytes (the SHA-256 in the summary
    is the one of step 1), signs a build attestation for the package, tags the commit `vX.Y.Z`, publishes the
    release with notes made from the commits, and deploys the site with the new package.
+
+The whole suite runs once for a commit. `ci.yml` ran it when the commit was merged, on a build that differs from
+the release in its version text alone, so a release run whose commit has that run green builds the release, runs
+`tests/quick_tests.sh` on it and is done in a few minutes; its summary links the run it relied on. When there is
+no such run, because it is still going, failed or was cancelled, the release run runs the whole suite itself.
 
 The job that tags and publishes runs none of the repository's code: it only signs and uploads what the build job
 made. Anyone can check where a released package came from with

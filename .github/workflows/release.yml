@@ -2,13 +2,16 @@
 #
 #   build    (read only)   works out the next version from the commits since the last tag (tools/next_version.py:
 #                          feat moves the minor number, fix the patch, a breaking change the major), builds that
-#                          release, runs the whole host suite on it, and keeps the package with the run
+#                          release, tests it, and keeps the package with the run
 #   publish  (write)       attests the package's build provenance, tags the commit vX.Y.Z and publishes the release
 #   site     (pages)       puts the site up with the new package (site.yml)
 #
 # With dry_run, which is how it starts, only build runs: nothing is tagged or published, and the package can be
 # taken from the run and tried on an FM-1 first. The real run then builds the same bytes, as the build date is the
 # commit's and not the day's (SOURCE_DATE_EPOCH); the SHA-256 in each run's summary shows it.
+# The whole host suite runs once for a commit, not once for a run: ci.yml ran it when the commit was merged, on a
+# build that differs from the release in its version text alone, so when that run passed, build here runs the quick
+# tests on the release and leaves the suite. With no such run (still going, failed, cancelled) it runs the suite.
 # The job that can write runs none of the repository's code: it only signs and uploads what build made.
 name: release
 
@@ -42,6 +45,7 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read
+      actions: read            # to see whether ci.yml's run on this commit passed
     outputs:
       version: ${{ steps.next.outputs.version }}
       tag: ${{ steps.next.outputs.tag }}
@@ -71,10 +75,29 @@ jobs:
           BUMP: ${{ inputs.bump }}
         run: python3 tools/next_version.py next --bump "$BUMP" --changes "$RUNNER_TEMP/changes.md" | tee -a "$GITHUB_OUTPUT"
 
+      # ci.yml's run for the push of this very commit to main, finished and green: that one ran the whole suite.
+      # Anything else, a failed question included, leaves the answer empty, and the suite is run here.
+      - name: Has the whole host suite passed on this commit (ci.yml, at the merge)?
+        id: suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUNS="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+              -f head_sha="$GITHUB_SHA" -f event=push -f branch=main -f per_page=20 || echo '{}')"
+          PASSED="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[]? | select(.head_sha == $sha
+              and .event == "push" and .head_branch == "main" and .status == "completed"
+              and .conclusion == "success")][0].html_url // empty' || true)"
+          echo "passed=$PASSED" >> "$GITHUB_OUTPUT"
+          if [ -n "$PASSED" ]; then
+            echo "::notice::the whole suite passed on this commit in $PASSED: the quick tests here"
+          else
+            echo "::notice::no green ci run on main for this commit: the whole suite here"
+          fi
+
       - uses: ./.github/actions/setup
         with:
           cache: false              # a release is built with a toolchain downloaded and checked in this run
-          full-tests: true
+          full-tests: ${{ steps.suite.outputs.passed == '' }}
 
       - name: Build the release
         env:
@@ -83,14 +106,20 @@ jobs:
           SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" sh build.sh --release "$VERSION"
           cp "build/kidfm-$VERSION.fwsc" build/felucca.fwsc      # the name the tests look for
 
-      - name: The whole host suite, on that build
+      - name: The whole host suite, on that build (it has not passed on this commit yet)
+        if: steps.suite.outputs.passed == ''
         run: sh tests/run_tests.sh
+
+      - name: The quick tests, on that build (the whole suite passed on this commit at the merge)
+        if: steps.suite.outputs.passed != ''
+        run: sh tests/quick_tests.sh
 
       - name: The package, its SHA-256 and the release's notes
         env:
           VERSION: ${{ steps.next.outputs.version }}
           PREVIOUS: ${{ steps.next.outputs.previous }}
           DRY_RUN: ${{ inputs.dry_run }}
+          SUITE: ${{ steps.suite.outputs.passed }}
         run: |
           mkdir -p "$RUNNER_TEMP/out/assets"
           cp "build/kidfm-$VERSION.fwsc" "$RUNNER_TEMP/out/assets/"
@@ -107,6 +136,12 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/out/assets/SHA256SUMS"
             echo '```'
+            echo
+            if [ -n "$SUITE" ]; then
+              echo "Tests: the whole host suite when this commit was merged ($SUITE), the quick tests on this build."
+            else
+              echo "Tests: the whole host suite, on this build."
+            fi
             echo
             cat "$RUNNER_TEMP/changes.md"
           } >> "$GITHUB_STEP_SUMMARY"
