@@ -21,6 +21,7 @@ typedef struct {                             /* the grown-up menu's settings (ke
     uint8_t stop;                            /* AUTO STOP: 0 = 5 minutes without a touch, 1 = 15, 2 = never */
     uint8_t click;                           /* CLICK: 1 = the metronome while recording */
     uint8_t swing;                           /* SWING: 0 = off, 1 = light, 2 = medium, 3 = heavy (kid.c KID_SWING) */
+    uint8_t dust;                            /* DUST: 0 = off, 1 = light, 2 = medium, 3 = heavy (kid.c KID_DUST) */
     uint8_t pad[8];                          /* JAM PAD 1..8: its effect, counted on from the pad's own (0: that one) */
 } kid_cfg_t;
 static kid_cfg_t kid_cfg;
@@ -927,7 +928,7 @@ typedef struct {
     uint8_t kid[8];                                  /* (the first eight settings, as 0.1 wrote them) */
     uint32_t kcrc;
     uint8_t kpad[8];                                 /* (0.5) JAM's pads; a record of before: erased, so the pads' own */
-    uint8_t kmore[4];                                /* (1.2) SWING, and three to spare; a record of before: no swing */
+    uint8_t kmore[4];                                /* (1.2) SWING, (1.3) DUST, and two to spare; a record of before: neither */
 #endif
 } side_rec_t;
 #define KID_MAGIC 0x3144494Bu                       /* "KID1" */
@@ -944,6 +945,7 @@ UI_SMALL static void side_fill(side_rec_t *r)                /* what the setting
     memcpy(r->kid, &kid_cfg, 8);
     memcpy(r->kpad, kid_cfg.pad, 8);
     r->kmore[0] = kid_cfg.swing;
+    r->kmore[1] = kid_cfg.dust;
     r->kcrc = st_crc32(&r->kmagic, 4u + sizeof r->kid);
 #endif
 }
@@ -961,6 +963,7 @@ UI_SMALL static void side_take(side_rec_t *r)                /* a side record re
         memcpy(&kid_cfg, r->kid, 8);                 /* (none yet: all zero, the kid mode's defaults) */
         memcpy(kid_cfg.pad, r->kpad, 8);             /* (checked in kid.c kid_cfg_fix) */
         kid_cfg.swing = r->kmore[0];
+        kid_cfg.dust = r->kmore[1];
     }
 #endif
 }
