@@ -212,7 +212,8 @@ sound. `tools/build_emu.py` compiles it to WebAssembly with Emscripten; no JieLi
 
 ```sh
 python3 tools/build_emu.py 1.3.0          # build/emu/kidfm-emu.wasm; the version is what its screens show
-# without Emscripten installed, its container does the same:
+# without Emscripten installed, its container compiles; it has no Pillow, so without a ./build.sh before it
+# the generated headers are made first: python3 tools/build_emu.py --headers
 docker run --rm -v "$PWD":/src -w /src emscripten/emsdk:4.0.10 python3 tools/build_emu.py 1.3.0
 python3 web/kidfm/make_site.py build/felucca.fwsc 1.3.0 /tmp/site && python3 -m http.server -d /tmp/site
 ```

@@ -68,6 +68,19 @@ jobs:
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # (the container that compiles has no Pillow, which the fonts and icons need: the headers are made here first)
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: The generated headers (Pillow pinned and hash-checked, as .github/actions/setup)
+        env:
+          PILLOW: pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca
+        run: |
+          echo "$PILLOW" > "$RUNNER_TEMP/requirements.txt"
+          python3 -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/requirements.txt"
+          python3 tools/build_emu.py --headers
+
       - name: The PLAY page's firmware (WebAssembly)
         env:
           VERSION: ${{ steps.package.outputs.version }}
