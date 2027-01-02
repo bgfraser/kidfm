@@ -580,14 +580,22 @@ int main(int argc, char **argv)
     frames(2); ppm("kid-menu-set");
     menu_line(8); turn(EN_K1, 1); turn(EN_K1, 1);
     check(kid_cfg.swing == 2u && !strcmp(kid_menu_name(8), "SWING") && !strcmp(kid_menu_val(8), "MEDIUM") &&
-          !strcmp(kid_menu_name(7), "CLICK") && !strcmp(kid_menu_name(9), "JAM PAD 1") &&
-          !strcmp(kid_menu_name(16), "JAM PAD 8") && !strcmp(kid_menu_name(17), "UPDATE MODE"), "SWING, before the pads: MEDIUM");
+          !strcmp(kid_menu_name(7), "CLICK") && !strcmp(kid_menu_name(10), "JAM PAD 1") &&
+          !strcmp(kid_menu_name(17), "JAM PAD 8") && !strcmp(kid_menu_name(18), "UPDATE MODE"), "SWING, before the pads: MEDIUM");
     frames(2); ppm("kid-menu-swing");
+    menu_line(9); turn(EN_K1, 1);
+    check(kid_cfg.dust == 1u && !strcmp(kid_menu_name(9), "DUST") && !strcmp(kid_menu_val(9), "LIGHT"), "DUST, below SWING: LIGHT");
+    turn(EN_K1, 1); turn(EN_K1, 1);
+    check(kid_cfg.dust == 3u && !strcmp(kid_menu_val(9), "HEAVY"), "DUST: HEAVY");
+    frames(2); ppm("kid-menu-dust");
     tap(B_HOME);
     check(kid_on && kid.scr == KS_MAIN, "HOME: back to the kid mode");
     check(song.g[G_SWING] == 40, "SWING MEDIUM: the song's swing, in force");
     song.g[G_SWING] = 0; frames(2);
     check(song.g[G_SWING] == 40, "a song loaded with another swing: the menu's again");
+    check(song.g[G_DUST] == 96, "DUST HEAVY: the song's dust, in force");
+    song.g[G_DUST] = 0; frames(2);
+    check(song.g[G_DUST] == 96, "a song loaded with another dust: the menu's again");
     check(trk[0].p[P_SCALE] == 1 && trk[0].p[P_ROOT] == 2 && song.g[G_CLOCK] == 1, "NOTES MAJOR, KEY D, CLICK ON: in force");
     tap(B_LFO); tap(B_GLO); frames(2);
     check(trk_len(TDRUM) == 64u, "LOOP 4 BARS: the next MAGIC is four bars long");
@@ -649,7 +657,7 @@ int main(int argc, char **argv)
         check(!kid_on && !ui.menu, "HOME: SLOOP again");
     }
     combo();
-    menu_line(12); turn(EN_K1, 1);                      /* JAM PAD 4: the effect after its own */
+    menu_line(13); turn(EN_K1, 1);                      /* JAM PAD 4: the effect after its own */
     check(kid_cfg.pad[3] == 1u && KID_JAM_FX[3] == PX_LPF + 1u && fav_dirty, "JAM PAD 4, KNOB 1: the next effect on that pad, kept with the settings");
     frames(2); ppm("kid-menu-pads");
     turn(EN_K1, -1); turn(EN_K1, -1);
@@ -686,7 +694,7 @@ int main(int argc, char **argv)
     {   /* the side record keeps the settings */
         side_rec_t r;
         kid_cfg_t was;
-        kid_cfg.key = 7; kid_cfg.bars = 2; kid_cfg.swing = 3;
+        kid_cfg.key = 7; kid_cfg.bars = 2; kid_cfg.swing = 3; kid_cfg.dust = 2;
         was = kid_cfg;
         side_fill(&r);
         memset(&kid_cfg, 0, sizeof kid_cfg);
@@ -695,7 +703,7 @@ int main(int argc, char **argv)
         r.kid[3] = 3;
         side_take(&r);
         check(kid_cfg.key == 7, "a record that fails its CRC: not taken");
-        kid_cfg.key = 0; kid_cfg.bars = 0; kid_cfg.swing = 0;
+        kid_cfg.key = 0; kid_cfg.bars = 0; kid_cfg.swing = 0; kid_cfg.dust = 0;
     }
     {   /* left playing: stopped after five minutes without a touch */
         kid_magic(1); frames(4);

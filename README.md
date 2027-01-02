@@ -26,7 +26,7 @@ kidfm powers the FM-1 on in a *kid mode*: four coloured tracks, one button to re
 | **SONGS** | Four slots on the track buttons: press to play, hold to save, and a loop that is playing keeps playing while it is saved. Hold REC there for a new song, and once more to clear the saved one. Work in progress is kept by itself. |
 | **Oops** | EDIT undoes the last thing, including a cleared track. |
 
-And for the grown-up, behind **OCT− + OCT+ + HOME** held for three seconds: a volume ceiling, the scale and key, the loop length, MAGIC on or off, an auto stop, a swing for a bouncier groove, which of SLOOP's 27 effects sits on each JAM pad, and a switch to the full SLOOP.
+And for the grown-up, behind **OCT− + OCT+ + HOME** held for three seconds: a volume ceiling, the scale and key, the loop length, MAGIC on or off, an auto stop, a swing for a bouncier groove, a dusty old-sampler sound, which of SLOOP's 27 effects sits on each JAM pad, and a switch to the full SLOOP.
 
 <p>
 <img src="assets/kidfm/tracks.png" width="160" alt="The tracks screen">
