@@ -8,6 +8,7 @@ kidfm powers the FM-1 on in a *kid mode*: four coloured tracks, one button to re
 
 > **Unofficial custom firmware, installed at your own risk.** kidfm is not made, endorsed or supported by M-VAVE, and it comes with no warranty. A failed install can leave an FM-1 unable to start. Read [DISCLAIMER.md](DISCLAIMER.md) before you install it.
 
+- **Try it in the browser:** <https://bgfraser.github.io/kidfm/play/> (the firmware itself, no FM-1 needed)
 - **Install:** <https://bgfraser.github.io/kidfm/install/> (Chrome or Edge, on a computer)
 - **Site and manual:** <https://bgfraser.github.io/kidfm/>
 - **Package:** the `.fwsc` file of the latest [release](https://github.com/bgfraser/kidfm/releases)
@@ -51,7 +52,7 @@ kidfm is a young project by one parent for their own children. Since 1.0 its ver
 - The **browser installer** is SLOOP's own installer carrying kidfm's package, its code unchanged. On the first FM-1, from Chrome on macOS, it installed kidfm 0.7 over the official V15 firmware, over SLOOP 2.8.5 and over kidfm 0.6 (that last one through m-bootloader's MIDI MODE), each in under a minute, and every version since over the one before. During the install over V15 the USB cable was pulled part-way through the write; the FM-1 came back in update mode and pressing Install again finished it. The USB connection dropped once during the install of 1.0 as well, and pressing Install again finished it. On that unit these runs used local copies of the page, before each version was published.
 - **Leaving kidfm** was tried too: SLOOP 2.8.5 installed over it from [The Firmware Hub](https://thefirmwarehub.com/). The official V15 went on through m-bootloader's MIDI MODE; with kidfm running normally the install was refused, with nothing written (see *Going back and rescue*).
 - None of this has been tried on an FM-1 with the stock bootloader. If you install kidfm on one, or on any unit where something goes differently, please [open an issue](https://github.com/bgfraser/kidfm/issues) to say how it went.
-- The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer.
+- The kid mode is checked on every build by a simulator (`tests/kid_sim.c`) that drives the real firmware UI and audio code on a computer. The same code, compiled for the browser, is the site's [PLAY page](https://bgfraser.github.io/kidfm/play/).
 
 ## Install
 
@@ -107,7 +108,7 @@ build/host/kid_sim build/host        # checks, and screenshots as build/host/kid
 
 `sh tests/run_tests.sh` runs SLOOP's whole host suite with the kid simulator in it, and `sh tests/quick_tests.sh` runs the kid simulator, plain and under the sanitizers, with the tests of the release tooling and of the web pages, in about a minute.
 
-`python3 web/kidfm/make_site.py build/felucca.fwsc 1.2.0 /tmp/site` builds the site (the front page, the manual, the disclaimer and the installer) around a package. The published site is built that way by GitHub Actions from the package of the latest release, so it is not kept in this tree.
+`python3 web/kidfm/make_site.py build/felucca.fwsc 1.2.0 /tmp/site` builds the site (the front page, the manual, the disclaimer, the installer and the PLAY page) around a package. The PLAY page is the firmware compiled for the browser by `python3 tools/build_emu.py` (Emscripten); [BUILDING.md](BUILDING.md#kidfm-in-the-browser) describes it. The published site is built that way by GitHub Actions from the package of the latest release, so it is not kept in this tree.
 
 GitHub Actions builds the firmware and runs the quick tests on every pull request, runs the whole suite on every merge to `main`, and makes the releases. A pull request is merged as one commit that takes its title, which is written as a [Conventional Commits](https://www.conventionalcommits.org/) subject such as `feat(jam): a ninth pad` or `fix: the sweep stops at the top`; the next version number follows from those commits. [BUILDING.md](BUILDING.md#continuous-integration-and-releases) has the details.
 
@@ -122,7 +123,7 @@ kidfm is a thin layer on other people's work, and nearly all of what you hear is
 - **[M-Flasher](https://github.com/jvitkauskas/m-flasher)** and **[m-bootloader](https://github.com/jvitkauskas/m-bootloader)** by jvitkauskas: how kidfm was installed and backed up during development.
 - The third-party code, samples and fonts listed in [LICENSING.md](LICENSING.md).
 
-kidfm's own code (`firmware/src/kid.c`, the hooks marked `(kidfm)`, `tests/kid_sim.c`, `web/kidfm/`) was written with an AI coding assistant, Claude Code, and checked on the simulator and on real FM-1 units. Please do not ask SLOOP's or Felucca's authors for help with kidfm; use this repository's [issues](https://github.com/bgfraser/kidfm/issues).
+kidfm's own code (`firmware/src/kid.c`, the hooks marked `(kidfm)`, `firmware/host/emu.c`, `tests/kid_sim.c`, `web/kidfm/`) was written with an AI coding assistant, Claude Code, and checked on the simulator and on real FM-1 units. Please do not ask SLOOP's or Felucca's authors for help with kidfm; use this repository's [issues](https://github.com/bgfraser/kidfm/issues).
 
 ## Licence
 

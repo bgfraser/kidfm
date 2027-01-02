@@ -104,8 +104,9 @@ After an intended change of the sound, `GOLDEN_UPDATE=1 sh tests/run_tests.sh` r
 the hashes; `BUDGET_UPDATE=1` does the same for the cost files.
 
 `tests/quick_tests.sh` is the short version, about a minute: the kid mode's simulator, plain and under
-AddressSanitizer and UBSan, the tests of the release tooling (`tests/next_version_test.py`), and the web page
-tests when Node.js is there.
+AddressSanitizer and UBSan, the PLAY page's firmware on the host (`tests/emu_native.c`), the tests of the release
+tooling (`tests/next_version_test.py`), and the web page tests when Node.js is there, with the PLAY page's
+WebAssembly against the host build when it has been made (see *kidfm in the browser* below).
 
 ## Continuous integration and releases
 
@@ -116,12 +117,12 @@ pinned to commits.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | a pull request is opened or updated | builds the firmware, runs `tests/quick_tests.sh` |
-| `ci.yml` | a merge to `main` | builds the firmware, runs the whole suite, `tests/run_tests.sh` |
+| `ci.yml` | a pull request is opened or updated | builds the firmware and the PLAY page's WebAssembly, runs `tests/quick_tests.sh` |
+| `ci.yml` | a merge to `main` | builds the firmware and the PLAY page's WebAssembly, runs the whole suite, `tests/run_tests.sh` |
 | `pr-title.yml` | a pull request is opened, updated or renamed | checks that its title is a Conventional Commits subject |
 | `release.yml` | run by hand | works out the next version, builds and tests that release, tags and publishes it |
 | `publish.yml` | started by `release.yml`, on the new tag | has the package built and signed by the hub's shared workflow, and attached to the release |
-| `site.yml` | after a release, or run by hand | builds the site around a release's package and deploys it to GitHub Pages |
+| `site.yml` | after a release, or run by hand | builds the PLAY page's WebAssembly from `main` and the site around a release's package, and deploys it to GitHub Pages |
 
 Each run of `ci.yml` keeps its package for two weeks (`kidfm-dev-<commit>`, a `KIDFM DEV` build).
 
@@ -201,6 +202,32 @@ exports and imports them (Settings > Rules > Rulesets > Import a ruleset).
 - `release-tags.json`: a `v*` tag is not moved or deleted once made.
 - Pull requests: squash merging only, the commit taking the pull request's title.
 - Pages: deployed by GitHub Actions (`site.yml`), not from a branch.
+
+## kidfm in the browser
+
+The site's PLAY page runs the firmware itself: `firmware/host/emu.c` is the kid mode on the harness the UI tests
+use (the real UI, sequencer and sound over a framebuffer and doubles for the panel), with the songs kept in RAM
+by `project.c`'s own capture and apply, behind a dozen calls for the buttons, keys, knobs, screen, lights and
+sound. `tools/build_emu.py` compiles it to WebAssembly with Emscripten; no JieLi toolchain or SDK is needed:
+
+```sh
+python3 tools/build_emu.py 1.3.0          # build/emu/kidfm-emu.wasm; the version is what its screens show
+# without Emscripten installed, its container does the same:
+docker run --rm -v "$PWD":/src -w /src emscripten/emsdk:4.0.10 python3 tools/build_emu.py 1.3.0
+python3 web/kidfm/make_site.py build/felucca.fwsc 1.3.0 /tmp/site && python3 -m http.server -d /tmp/site
+```
+
+`web/kidfm/emu-worklet.js` holds the firmware in the page's audio thread, so the sound's clock is the firmware's
+clock as in the tests (a UI pass every 22 blocks of 32 samples), and sends the screen and the lights to
+`web/kidfm/play.html`, which draws them and sends back what is pressed. `tests/emu_native.c` drives the same
+calls on the host and checks what they do; `tests/emu_test.mjs` runs the same session through the page's adapter
+on the WebAssembly build and requires the same screen and the same sound, to the pixel and the sample. The
+workflows build the WebAssembly in Emscripten's container, pinned by digest. The published page is compiled from
+`main` when the site is built, with the release's version on its screens, so between a merge and the next
+release a site put up by hand shows what is on `main`.
+
+What the page is not: it has no flash (songs and settings are gone when it is closed), no USB or MIDI, and the
+full SLOOP behind the grown-ups menu runs on the test harness's storage doubles, so it is a glimpse only.
 
 ## Browser audio preview
 

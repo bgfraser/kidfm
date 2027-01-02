@@ -1,0 +1,326 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2027 bgfraser (kidfm)
+     kidfm's PLAY page: the firmware's own UI, sequencer and sound (firmware/host/emu.c, compiled to WebAssembly
+     by tools/build_emu.py) behind a drawing of the FM-1's controls. The sound runs in emu-worklet.js; this page
+     draws what it sends back and sends it the buttons, keys and knobs. Built by web/kidfm/make_site.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play kidfm in the browser</title>
+<meta name="description" content="Try kidfm without an FM-1: the firmware's own screens, sequencer and sound, running in the browser.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../img/icon.png">
+<style>{{CSS}}
+/* the FM-1, drawn: the screen and the knobs, the two rows of buttons, the keys */
+.fm { background: #1b1b1f; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 28px 0 18px;
+      position: relative; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fm .top { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 18px; align-items: center; }
+#lcd { width: 100%; height: auto; aspect-ratio: 1; display: block; background: #000; image-rendering: pixelated;
+       border: 6px solid #000; border-radius: 6px; }
+.knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+.knob { text-align: center; font-size: 11px; line-height: 1.25; color: var(--dim); letter-spacing: .04em; }
+.knob b { display: block; color: var(--fg); font-weight: 600; }
+.knob .cap { width: 52px; height: 52px; margin: 0 auto 6px; border-radius: 50%; background: #2c2c33; border: 2px solid #44444e;
+             position: relative; cursor: ns-resize; touch-action: none; }
+.knob .cap::after { content: ""; position: absolute; left: 50%; top: 5px; width: 3px; height: 14px; margin-left: -1.5px;
+                    background: var(--fg); border-radius: 2px; }
+.knob .cap:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.knob.big { grid-column: span 1; }
+.knob.big .cap { width: 64px; height: 64px; }
+.btns { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 18px 0; }
+.btns button { font: 600 11px/1.2 inherit; font-family: inherit; letter-spacing: .04em; color: var(--dim); background: #2a2a30;
+               border: 1px solid #3c3c44; border-bottom-width: 3px; border-radius: 6px; padding: 8px 2px 7px; cursor: pointer;
+               min-height: 52px; touch-action: none; }
+.btns button b { display: block; font-size: 14px; color: var(--fg); margin-bottom: 2px; }
+.btns button.down { border-bottom-width: 1px; transform: translateY(2px); }
+.btns button.l1 { box-shadow: inset 0 0 0 1px #55555f; }
+.btns button.l2 { background: #4a4030; border-color: #8a7440; }
+.btns button.l3 { background: var(--c, var(--yellow)); border-color: var(--c, var(--yellow)); color: #000; }
+.btns button.l3 b { color: #000; }
+.keys { position: relative; height: 150px; display: flex; gap: 2px; }
+.keys .w { flex: 1; background: #ececee; border-radius: 0 0 5px 5px; cursor: pointer; touch-action: none; }
+.keys .k { position: absolute; top: 0; height: 60%; background: #101012; border: 1px solid #000; border-radius: 0 0 4px 4px;
+           cursor: pointer; touch-action: none; }
+.keys .w.l2, .keys .w.l1 { background: #f3dd9c; } .keys .k.l2, .keys .k.l1 { background: #5a4a1c; }
+.keys .w.l3, .keys .k.l3 { background: var(--yellow); }
+.keys .down { filter: brightness(.8); }
+#start { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+         background: rgba(0, 0, 0, .78); border-radius: 14px; text-align: center; padding: 20px; z-index: 2; }
+#start button { font: 600 16px/1 inherit; font-family: inherit; background: var(--orange); color: #000; border: 0; padding: 18px 28px;
+                cursor: pointer; letter-spacing: .08em; text-transform: uppercase; }
+#start button:disabled { background: var(--tile); color: var(--dim); cursor: default; }
+#start p { margin: 0; max-width: 30em; color: #d8d8dc; }
+.under { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0 0 8px; }
+.under button { font: 600 13px/1 inherit; font-family: inherit; letter-spacing: .06em; text-transform: uppercase; background: var(--tile);
+                color: var(--fg); border: 1px solid var(--line); padding: 11px 16px; cursor: pointer; }
+.under label { font-size: 14px; color: var(--dim); display: flex; gap: 8px; align-items: center; }
+.under input[type=range] { accent-color: var(--orange); }
+@media (max-width: 640px) {
+  .fm { padding: 12px; }
+  .fm .top { grid-template-columns: 1fr; }
+  #lcd { max-width: 300px; margin: 0 auto; }
+  .keys { height: 120px; }
+  .btns { gap: 5px; }
+  .btns button { font-size: 9px; min-height: 46px; }
+  .btns button b { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="in">
+  <a class="mark" href="../" aria-label="kidfm"><i>K</i><i>I</i><i>D</i><i>F</i>M</a>
+  <nav aria-label="Site">
+    <a href="../">Home</a>
+    <a href="./" aria-current="page">Play</a>
+    <a href="../install/">Install</a>
+    <a href="../manual/">Manual</a>
+    <a href="../disclaimer/">Disclaimer</a>
+    <a href="https://github.com/bgfraser/kidfm">GitHub</a>
+  </nav>
+</div><div class="strip"><i></i><i></i><i></i><i></i></div></header>
+
+<main>
+  <p class="kicker">kidfm {{VERSION}} · in the browser</p>
+  <h1>Try kidfm without an FM-1</h1>
+  <p class="lead">This is the firmware itself, not a video: the same screens, sequencer and sounds that run on the FM-1, compiled for the browser. Press REC, play a few keys, press REC again, and you have a loop.</p>
+
+  <div class="fm" id="fm">
+    <div class="top">
+      <canvas id="lcd" width="240" height="240" aria-label="The FM-1's screen"></canvas>
+      <div class="knobs" id="knobs"></div>
+    </div>
+    <div class="btns" id="btns"></div>
+    <div class="keys" id="keys" aria-label="The FM-1's 27 keys"></div>
+    <div id="start">
+      <p id="status" role="status" aria-live="polite">Sound starts when you press the button. Nothing is installed or sent anywhere.</p>
+      <button id="go">Switch it on</button>
+    </div>
+  </div>
+
+  <div class="under">
+    <button id="grown" title="Holds OCT−, OCT+ and HOME for three seconds, as a grown-up does on the FM-1">Grown-ups menu</button>
+    <label>Volume <input type="range" id="vol" min="0" max="100" value="70" aria-label="Volume"></label>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2>With the mouse or a finger</h2>
+      <p>Press the buttons and the keys as on the FM-1; press and hold where the <a href="../manual/">manual</a> says hold. Drag a knob up or down, or turn it with the mouse wheel. The three buttons that open the grown-ups menu cannot be held at once with a mouse, so the button under the panel holds them for you.</p>
+      <h2>With the computer's keyboard</h2>
+      <table>
+        <tr><th>Keys</th><th>What they press</th></tr>
+        <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> <kbd>'</kbd></td><td>The white keys, from the left</td></tr>
+        <tr><td><kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>[</kbd></td><td>The black keys between them</td></tr>
+        <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>The four tracks (FX · SEL · ENV · LFO)</td></tr>
+        <tr><td><kbd>Space</kbd> · <kbd>Enter</kbd></td><td>PLAY · REC</td></tr>
+        <tr><td><kbd>Z</kbd> · <kbd>M</kbd></td><td>EDIT (oops) · GLO (MAGIC)</td></tr>
+        <tr><td><kbd>X</kbd> · <kbd>C</kbd> · <kbd>V</kbd> · <kbd>B</kbd></td><td>SEQ (STEPS) · SAVE (SONGS) · ARP (JAM) · HOME</td></tr>
+        <tr><td><kbd>−</kbd> · <kbd>=</kbd></td><td>OCT− · OCT+</td></tr>
+        <tr><td><kbd>←</kbd> <kbd>→</kbd> · <kbd>↓</kbd> <kbd>↑</kbd> · <kbd>,</kbd> <kbd>.</kbd></td><td>SELECT (tempo) · PRESETS (the next sound) · ALGORITHM (the family of sounds)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>What is different from the FM-1</h2>
+      <ul>
+        <li><b>Nothing is kept.</b> The four songs and the grown-ups menu's settings live in this page's memory and are gone when it is closed or reloaded. On the FM-1 they are stored.</li>
+        <li><b>The sound comes through the computer,</b> with the delay its audio adds between a key and its note, and without the FM-1's own output stage. Tablets and phones may add more.</li>
+        <li><b>No MIDI, no USB, no update mode.</b> The page cannot reach an FM-1, and UPDATE MODE in the grown-ups menu does nothing here.</li>
+        <li><b>The full SLOOP</b> opens from the grown-ups menu as on the FM-1, but this page is laid out for the kid mode and SLOOP's storage is not emulated, so treat that side as a glimpse.</li>
+        <li><b>The keyboard and the mouse are not the keys.</b> The FM-1's keys and knobs are nicer to play than this drawing of them.</li>
+      </ul>
+      <p>When you want it on the real thing: <a href="../install/">install kidfm</a>, after reading the <a href="../disclaimer/">disclaimer</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer><div class="in">
+  <p>kidfm {{VERSION}} · GPL-3.0-only · no warranty · <a href="https://github.com/bgfraser/kidfm">github.com/bgfraser/kidfm</a></p>
+  <p>The sound and the sequencer are SLOOP's, by isod89, based on Felucca by Leo Kuroshita (@kurogedelic), Hügelton Instruments. M-VAVE and FM-1 are trademarks of their respective owners; kidfm is not affiliated with them.</p>
+</div></footer>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+// the 14 buttons by label (firmware/src/panel.c), as the FM-1 prints them and as the kid mode uses them
+const BUTTONS = [
+  ["FX", "1", "--blue"], ["SEL", "2", "--green"], ["ENV", "3", "--yellow"], ["LFO", "4", "--orange"],
+  ["EDIT", "OOPS"], ["GLO", "MAGIC"], ["HOME", "HOME"], ["SAVE", "SONGS"], ["ARP", "JAM"], ["SEQ", "STEPS"],
+  ["PLAY", "▶", "--green"], ["REC", "●", "--red"], ["OCT−", "−"], ["OCT+", "+"],
+];
+const ROWS = [[0, 1, 2, 3, 4, 5, 12], [6, 7, 8, 9, 10, 11, 13]];     // the top row and the one under it, OCT at the end
+// the 7 knobs by role (panel.c) and what each does in kid mode
+const KNOBS = [["SELECT", "Tempo", 0], ["ALGORITHM", "Sound family", 1], ["PRESETS", "Next sound", 2], null,
+               ["KNOB 1", "Loud", 3], ["KNOB 2", "Tone", 4], ["KNOB 3", "Echo", 5], ["KNOB 4", "Space", 6]];
+const BLACK = new Set([1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25]);     // of the 27 keys, F to G
+const CODE_KEY = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyR: 5, KeyF: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11,
+                   KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16, BracketLeft: 17, Quote: 18 };
+const CODE_BUTTON = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, KeyZ: 4, KeyM: 5, KeyB: 6, Escape: 6, KeyC: 7, KeyV: 8, KeyX: 9,
+                      Space: 10, Enter: 11, Minus: 12, Equal: 13 };
+const CODE_KNOB = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowUp: [2, 1], ArrowDown: [2, -1], Period: [1, 1], Comma: [1, -1] };
+
+let node = null, gain = null, context = null;
+const send = (m) => { if (node) node.port.postMessage(m); };
+const buttonEls = [], keyEls = [];
+
+// ---- the panel
+function hold(el, down, up) {                    // pressed while the pointer is down on it, wherever it goes after
+  el.addEventListener("pointerdown", (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); el.classList.add("down"); down(); });
+  const off = () => { if (el.classList.contains("down")) { el.classList.remove("down"); up(); } };
+  el.addEventListener("pointerup", off);
+  el.addEventListener("pointercancel", off);
+  el.addEventListener("lostpointercapture", off);
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+for (const row of ROWS)
+  for (const i of row) {
+    const [name, kid, colour] = BUTTONS[i], el = document.createElement("button");
+    el.type = "button";
+    el.tabIndex = -1;
+    el.innerHTML = `<b></b>`;
+    el.firstChild.textContent = kid;
+    if (kid !== name) el.append(name);
+    el.setAttribute("aria-label", kid === name ? name : `${name}: ${kid}`);
+    if (colour) el.style.setProperty("--c", `var(${colour})`);
+    hold(el, () => send({ t: "b", i, d: 1 }), () => send({ t: "b", i, d: 0 }));
+    buttonEls[i] = el;
+    $("btns").append(el);
+  }
+{
+  const whites = [...Array(27).keys()].filter((k) => !BLACK.has(k)), n = whites.length;
+  for (let k = 0; k < 27; k++) {
+    const el = document.createElement("div");
+    if (BLACK.has(k)) {
+      const before = whites.filter((w) => w < k).length;               // white keys to its left
+      el.className = "k";
+      el.style.width = `${100 / n * 0.62}%`;
+      el.style.left = `${100 / n * before - 100 / n * 0.31}%`;
+    } else el.className = "w";
+    hold(el, () => send({ t: "k", i: k, d: 1 }), () => send({ t: "k", i: k, d: 0 }));
+    keyEls[k] = el;
+  }
+  for (const k of whites) $("keys").append(keyEls[k]);
+  for (const k of BLACK) $("keys").append(keyEls[k]);
+}
+for (const k of KNOBS) {
+  const box = document.createElement("div");
+  if (!k) { $("knobs").append(box); continue; }
+  const [name, what, role] = k, cap = document.createElement("div");
+  let angle = 0, y0 = 0, rest = 0, dragging = false;
+  const turn = (n) => { angle += n * 18; cap.style.transform = `rotate(${angle}deg)`; send({ t: "e", i: role, n }); };
+  box.className = "knob" + (role < 3 ? " big" : "");
+  cap.className = "cap";
+  cap.tabIndex = 0;
+  cap.setAttribute("role", "slider");
+  cap.setAttribute("aria-label", `${name}: ${what}. Arrow keys turn it.`);
+  cap.addEventListener("pointerdown", (e) => { e.preventDefault(); cap.setPointerCapture(e.pointerId); dragging = true; y0 = e.clientY; rest = 0; });
+  cap.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    rest += y0 - e.clientY; y0 = e.clientY;
+    while (rest >= 14) { rest -= 14; turn(1); }
+    while (rest <= -14) { rest += 14; turn(-1); }
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) cap.addEventListener(ev, () => { dragging = false; });
+  cap.addEventListener("wheel", (e) => { e.preventDefault(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  cap.addEventListener("keydown", (e) => {
+    const n = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (n) { e.preventDefault(); e.stopPropagation(); turn(n); }
+  });
+  const label = document.createElement("span");
+  label.innerHTML = "<b></b>";
+  label.firstChild.textContent = what;
+  label.append(name);
+  box.append(cap, label);
+  $("knobs").append(box);
+}
+
+// ---- the computer's keyboard
+const heldCodes = new Set();
+addEventListener("keydown", (e) => {
+  if (!node || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target instanceof HTMLInputElement) return;
+  const c = e.code;
+  if (c in CODE_KNOB) { e.preventDefault(); send({ t: "e", i: CODE_KNOB[c][0], n: CODE_KNOB[c][1] }); return; }
+  if (!(c in CODE_KEY) && !(c in CODE_BUTTON)) return;
+  e.preventDefault();
+  if (e.repeat || heldCodes.has(c)) return;
+  heldCodes.add(c);
+  if (c in CODE_KEY) { send({ t: "k", i: CODE_KEY[c], d: 1 }); keyEls[CODE_KEY[c]].classList.add("down"); }
+  else { send({ t: "b", i: CODE_BUTTON[c], d: 1 }); buttonEls[CODE_BUTTON[c]].classList.add("down"); }
+});
+addEventListener("keyup", (e) => {
+  const c = e.code;
+  if (!heldCodes.delete(c)) return;
+  if (c in CODE_KEY) { send({ t: "k", i: CODE_KEY[c], d: 0 }); keyEls[CODE_KEY[c]].classList.remove("down"); }
+  else { send({ t: "b", i: CODE_BUTTON[c], d: 0 }); buttonEls[CODE_BUTTON[c]].classList.remove("down"); }
+});
+function letGo() {                               // the page lost the keyboard: nothing stays held
+  heldCodes.clear();
+  for (const el of [...buttonEls, ...keyEls]) el.classList.remove("down");
+  send({ t: "rel" });
+}
+addEventListener("blur", letGo);
+document.addEventListener("visibilitychange", () => {
+  if (!context) return;
+  if (document.hidden) { letGo(); context.suspend(); } else context.resume();
+});
+
+$("grown").addEventListener("click", () => {     // OCT−, OCT+ and HOME held for the three seconds the menu asks
+  const three = [12, 13, 6];
+  for (const i of three) { send({ t: "b", i, d: 1 }); buttonEls[i].classList.add("down"); }
+  $("grown").disabled = true;
+  setTimeout(() => {
+    for (const i of three) { send({ t: "b", i, d: 0 }); buttonEls[i].classList.remove("down"); }
+    $("grown").disabled = false;
+  }, 3400);
+});
+$("vol").addEventListener("input", () => { if (gain) gain.gain.value = ($("vol").value / 100) ** 2; });
+
+// ---- the screen and the lights
+const lcd = $("lcd").getContext("2d"), image = lcd.createImageData(240, 240), pixels = new Uint32Array(image.data.buffer);
+const RGBA = new Uint32Array(65536);             // the LCD's RGB565, its two bytes swapped, to the canvas's pixels
+for (let s = 0; s < 65536; s++) {
+  const v = ((s & 0xFF) << 8) | (s >> 8), r = ((v >> 11) * 255 / 31) | 0, g = (((v >> 5) & 63) * 255 / 63) | 0, b = ((v & 31) * 255 / 31) | 0;
+  RGBA[s] = (0xFF << 24 | b << 16 | g << 8 | r) >>> 0;
+}
+function show({ screen, lights }) {
+  for (let i = 0; i < pixels.length; i++) pixels[i] = RGBA[screen[i]];
+  lcd.putImageData(image, 0, 0);
+  lights.forEach((v, i) => {
+    const el = i < 14 ? buttonEls[i] : keyEls[i - 14];
+    el.classList.toggle("l1", v === 1); el.classList.toggle("l2", v === 2); el.classList.toggle("l3", v === 3);
+  });
+}
+
+// ---- switching it on (a press is needed: browsers start sound only from one)
+async function start() {
+  const say = (t) => { $("status").textContent = t; };
+  $("go").disabled = true;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio || !window.AudioWorkletNode || !window.WebAssembly) throw new Error("This browser cannot run it. A current Chrome, Edge, Firefox or Safari can.");
+    context = new Audio({ sampleRate: 44100, latencyHint: "interactive" });
+    await context.resume();
+    say("Loading the firmware");
+    const response = await fetch(new URL("./kidfm-emu.wasm", import.meta.url));
+    if (!response.ok) throw new Error("The firmware for this page is not here (this copy of the site was made without it).");
+    const module = await WebAssembly.compile(await response.arrayBuffer());
+    await context.audioWorklet.addModule(new URL("./emu-worklet.js", import.meta.url));
+    node = new AudioWorkletNode(context, "kidfm-emu", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { module } });
+    node.port.onmessage = ({ data }) => { if (data.error) say("The firmware stopped: " + data.error); else show(data); };
+    node.onprocessorerror = () => { $("start").hidden = false; $("start").style.display = ""; say("The firmware stopped. Reload the page to start again."); };
+    gain = context.createGain();
+    gain.gain.value = ($("vol").value / 100) ** 2;
+    node.connect(gain).connect(context.destination);
+    $("start").style.display = "none";
+  } catch (e) {
+    say(e.message || String(e));
+    if (context) { context.close(); context = null; }
+    node = null;
+    $("go").disabled = false;
+  }
+}
+$("go").addEventListener("click", start);
+</script>
+</body>
+</html>
