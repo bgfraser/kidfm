@@ -1,6 +1,10 @@
 # A pull request gets the firmware build and the quick tests (tests/quick_tests.sh). A push to main, which is a
 # merge, gets the build and the whole host suite (tests/run_tests.sh). The package of each run is kept with it for
 # two weeks. Nothing here can write to the repository, and a pull request from a fork gets no secrets.
+#
+# A change to nothing but documents (tools/ci_changes.py says which files those are) gets neither: the job still runs
+# and ends green, because it is the check a merge waits for, but it builds and tests nothing and keeps no package.
+# release.yml takes a run without a package as one that did not run the suite.
 name: ci
 
 on:
@@ -29,28 +33,51 @@ jobs:
         with:
           persist-credentials: false
 
+      # The files between the base and the head of a pull request, or between main before and after a push. A
+      # question GitHub does not answer, a list of 300 files (where it stops) or a first push: everything runs.
+      - name: What changed?
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          FILES="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename' || true)"
+          [ "$(printf '%s\n' "$FILES" | grep -c .)" -lt 300 ] || FILES=""
+          NEEDS="$(printf '%s\n' "$FILES" | python3 tools/ci_changes.py || echo code)"
+          [ "$NEEDS" = docs ] || NEEDS=code
+          echo "needs=$NEEDS" >> "$GITHUB_OUTPUT"
+          if [ "$NEEDS" = docs ]; then
+            echo "::notice::documents only: no build, no tests, no package"
+            { echo "Documents only, so nothing was built or tested:"; printf '%s\n' "$FILES" | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: ./.github/actions/setup
+        if: steps.changes.outputs.needs == 'code'
         with:
           full-tests: ${{ github.event_name == 'push' }}
 
       - name: Build the firmware
+        if: steps.changes.outputs.needs == 'code'
         run: sh build.sh
 
       - name: The PLAY page's firmware (WebAssembly)
+        if: steps.changes.outputs.needs == 'code'
         run: |
           docker run --rm -v "$PWD":/src -w /src \
               emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7 \
               python3 tools/build_emu.py
 
       - name: Quick tests (a pull request)
-        if: github.event_name == 'pull_request'
+        if: steps.changes.outputs.needs == 'code' && github.event_name == 'pull_request'
         run: sh tests/quick_tests.sh
 
       - name: The whole host suite (main)
-        if: github.event_name == 'push'
+        if: steps.changes.outputs.needs == 'code' && github.event_name == 'push'
         run: sh tests/run_tests.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: steps.changes.outputs.needs == 'code'
         with:
           name: kidfm-dev-${{ github.sha }}
           path: build/felucca.fwsc

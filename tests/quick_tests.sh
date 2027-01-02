@@ -23,6 +23,8 @@ ${CC:-cc} -O2 -w $INC -o "$OUT/emu_native" tests/emu_native.c -lm
 "$OUT/emu_native"
 echo "== the version from the commit messages (tools/next_version.py)"
 python3 tests/next_version_test.py
+echo "== which changes need a build (tools/ci_changes.py)"
+python3 tests/ci_changes_test.py
 if command -v node >/dev/null 2>&1; then
     echo "== web pages: editor protocol, samples, packages, update protocol"
     node web/test_web.mjs

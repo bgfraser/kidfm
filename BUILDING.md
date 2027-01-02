@@ -126,6 +126,13 @@ pinned to commits.
 
 Each run of `ci.yml` keeps its package for two weeks (`kidfm-dev-<commit>`, a `KIDFM DEV` build).
 
+A change to nothing but documents builds and tests nothing. `tools/ci_changes.py` decides, from the names of the
+changed files: the Markdown files at the top of the repository, the licences, `fmhub.json` and the pictures in
+`assets/kidfm/` are documents, and anything else, or a list GitHub could not give, is not. The job still runs
+and ends green, because it is the check a merge waits for, and says in its summary that it left the work out.
+Such a run keeps no package, and `release.yml` does not take it as a run of the suite: a release made while the
+newest commit on `main` is one of documents runs the whole suite itself, as does one made after the two weeks for which the merge's package is kept.
+
 ### Commit messages and versions
 
 A pull request is merged by squashing, as one commit that takes the pull request's title, so the title is what

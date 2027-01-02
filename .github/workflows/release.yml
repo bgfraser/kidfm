@@ -81,8 +81,9 @@ jobs:
           BUMP: ${{ inputs.bump }}
         run: python3 tools/next_version.py next --bump "$BUMP" --changes "$RUNNER_TEMP/changes.md" | tee -a "$GITHUB_OUTPUT"
 
-      # ci.yml's run for the push of this very commit to main, finished and green: that one ran the whole suite.
-      # Anything else, a failed question included, leaves the answer empty, and the suite is run here.
+      # ci.yml's run for the push of this very commit to main, finished and green, with the package it kept: that
+      # one ran the whole suite. A green run without a package built nothing (a commit of documents only), so it
+      # does not count. Anything else, a failed question included, leaves the answer empty, and the suite is run here.
       - name: Has the whole host suite passed on this commit (ci.yml, at the merge)?
         id: suite
         env:
@@ -90,14 +91,24 @@ jobs:
         run: |
           RUNS="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
               -f head_sha="$GITHUB_SHA" -f event=push -f branch=main -f per_page=20 || echo '{}')"
-          PASSED="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[]? | select(.head_sha == $sha
+          RUN="$(printf '%s' "$RUNS" | jq -r --arg sha "$GITHUB_SHA" '[.workflow_runs[]? | select(.head_sha == $sha
               and .event == "push" and .head_branch == "main" and .status == "completed"
-              and .conclusion == "success")][0].html_url // empty' || true)"
+              and .conclusion == "success")][0] | "\(.id) \(.html_url)"' || true)"
+          PASSED=""
+          if [[ "$RUN" =~ ^([0-9]+)\ (https://[^ ]+)$ ]]; then
+            KEPT="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${BASH_REMATCH[1]}/artifacts" \
+                --jq "[.artifacts[] | select(.name == \"kidfm-dev-$GITHUB_SHA\")] | length" || echo 0)"
+            if [ "$KEPT" = 1 ]; then
+              PASSED="${BASH_REMATCH[2]}"
+            else
+              echo "::notice::${BASH_REMATCH[2]} built nothing (documents only)"
+            fi
+          fi
           echo "passed=$PASSED" >> "$GITHUB_OUTPUT"
           if [ -n "$PASSED" ]; then
             echo "::notice::the whole suite passed on this commit in $PASSED: the quick tests here"
           else
-            echo "::notice::no green ci run on main for this commit: the whole suite here"
+            echo "::notice::no green ci run on main that tested this commit: the whole suite here"
           fi
 
       - uses: ./.github/actions/setup
