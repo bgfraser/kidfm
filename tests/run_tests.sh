@@ -89,6 +89,11 @@ run "live UI: pages, layers (punch, steps, erase, roll, key, mix), holds, drums,
 # (kidfm) the kid mode (firmware/src/kid.c) on the same harness; with the sanitizers too when the compiler has them
 $CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/kid_sim" tests/kid_sim.c -lm
 run "kid mode: panel, STEPS, SONGS, MAGIC, the grown-up menu, the volume cap, fuzz" "$OUT/kid_sim" "$OUT"
+$CC -O2 -w -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/emu_native" tests/emu_native.c -lm
+run "the PLAY page's firmware (firmware/host/emu.c) on the host" "$OUT/emu_native"
+if [ -f build/emu/kidfm-emu.wasm ] && command -v node >/dev/null 2>&1; then
+    run "the PLAY page's firmware in WebAssembly: the same screen and sound" node tests/emu_test.mjs build/emu/kidfm-emu.wasm "$OUT/emu_native"
+fi
 if ${CC_UB:-cc} -O1 -g -w -fsanitize=address,undefined -fno-sanitize=shift-base,signed-integer-overflow -fno-sanitize-recover=all \
     -Ibuild/gen -Ifirmware/src -Ifirmware/hal -o "$OUT/kid_sim_san" tests/kid_sim.c -lm 2>/dev/null; then
     run "kid mode under ASan + UBSan" "$OUT/kid_sim_san" "$OUT"

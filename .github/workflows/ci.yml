@@ -36,6 +36,12 @@ jobs:
       - name: Build the firmware
         run: sh build.sh
 
+      - name: The PLAY page's firmware (WebAssembly)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src \
+              emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7 \
+              python3 tools/build_emu.py
+
       - name: Quick tests (a pull request)
         if: github.event_name == 'pull_request'
         run: sh tests/quick_tests.sh

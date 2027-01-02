@@ -1,4 +1,5 @@
-# The site (GitHub Pages): the front page, the manual, the disclaimer and the browser installer, made by
+# The site (GitHub Pages): the front page, the manual, the disclaimer, the browser installer and the PLAY page (the
+# firmware in the browser, compiled here from main by tools/build_emu.py in Emscripten's container), made by
 # web/kidfm/make_site.py from the pages on main and the package of a release, taken from the release itself and
 # checked against its SHA256SUMS. The release workflow calls this after publishing; run by hand (by the owner, on
 # main) it puts the site up again with the latest release, for a change to the pages between releases.
@@ -67,10 +68,20 @@ jobs:
           (cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: The pages around it
+      - name: The PLAY page's firmware (WebAssembly)
         env:
           VERSION: ${{ steps.package.outputs.version }}
-        run: python3 web/kidfm/make_site.py "$RUNNER_TEMP/release/kidfm-$VERSION.fwsc" "$VERSION" "$RUNNER_TEMP/site"
+        run: |
+          docker run --rm -v "$PWD":/src -w /src \
+              emscripten/emsdk@sha256:90b757eb11fa9a0e3ce4d2d9f76d932a56018e4accc37b5a28b2783751e60eb7 \
+              python3 tools/build_emu.py "$VERSION"
+
+      - name: The pages around them
+        env:
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          python3 web/kidfm/make_site.py "$RUNNER_TEMP/release/kidfm-$VERSION.fwsc" "$VERSION" "$RUNNER_TEMP/site" \
+              build/emu/kidfm-emu.wasm
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # v5.0.1
         with:

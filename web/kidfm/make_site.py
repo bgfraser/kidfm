@@ -9,13 +9,16 @@
                              kidfm's package and its SHA-256   (web/kidfm/install.html)
   manual/index.html          KIDFM.md as a page
   disclaimer/index.html      DISCLAIMER.md as a page
+  play/index.html            the firmware in the browser       (web/kidfm/play.html, web/kidfm/emu-worklet.js)
+  play/kidfm-emu.wasm        the firmware for it, when there is one (tools/build_emu.py: build/emu/kidfm-emu.wasm)
   firmware/kidfm-VER.fwsc    the package
   img/                       assets/kidfm/*.png
   .nojekyll                  the files as they are
 
-  python3 web/kidfm/make_site.py build/felucca.fwsc VER OUT_DIR
+  python3 web/kidfm/make_site.py build/felucca.fwsc VER OUT_DIR [EMU_WASM]
 
-Needs nothing but Python 3. OUT_DIR is replaced.
+Needs nothing but Python 3. OUT_DIR is replaced. EMU_WASM is the PLAY page's firmware; without the argument,
+build/emu/kidfm-emu.wasm is taken if it is there, and if it is not the PLAY page says that it has no firmware.
 """
 import hashlib
 import html
@@ -137,8 +140,14 @@ def fill(template, values):
     return template
 
 
-def main(pkg, version, out):
+def main(pkg, version, out, emu=None):
     pkg, out = Path(pkg), Path(out)
+    if emu is not None:
+        emu = Path(emu)
+        if not emu.is_file() or emu.read_bytes()[:4] != b"\0asm":
+            raise SystemExit(f"{emu}: not a WebAssembly file (tools/build_emu.py makes it)")
+    elif (ROOT / "build" / "emu" / "kidfm-emu.wasm").is_file():
+        emu = ROOT / "build" / "emu" / "kidfm-emu.wasm"
     raw = pkg.read_bytes()
     product = product_of(raw)
     if not re.fullmatch(r"FM-1_\d{3,14}", product):   # (kidfm: FM-1_54336; SLOOP and Felucca: FM-1_9xx)
@@ -152,7 +161,7 @@ def main(pkg, version, out):
     common = {"CSS": css, "VERSION": version}
     if out.exists():
         shutil.rmtree(out)
-    for d in ("install", "manual", "disclaimer", "firmware", "img"):
+    for d in ("install", "play", "manual", "disclaimer", "firmware", "img"):
         (out / d).mkdir(parents=True)
     (out / ".nojekyll").write_text("", encoding="utf-8")
     shutil.copy(pkg, out / "firmware" / name)
@@ -172,6 +181,11 @@ def main(pkg, version, out):
         inst = inst.replace(mark, text)
     (out / "install" / "index.html").write_text(inst, encoding="utf-8")
 
+    (out / "play" / "index.html").write_text(fill((HERE / "play.html").read_text(encoding="utf-8"), common), encoding="utf-8")
+    shutil.copy(HERE / "emu-worklet.js", out / "play" / "emu-worklet.js")
+    if emu:
+        shutil.copy(emu, out / "play" / "kidfm-emu.wasm")
+
     doc = (HERE / "page.html").read_text(encoding="utf-8")
     for d, src, title, desc in (
             ("manual", "KIDFM.md", "The kidfm manual", "Every control and screen of kidfm, the kid-friendly firmware for the M-VAVE FM-1."),
@@ -182,10 +196,11 @@ def main(pkg, version, out):
             fill(doc, {**common, "SOURCE": src, "TITLE": title, "DESCRIPTION": desc, "CONTENT": body,
                        "CUR_MANUAL": cur if d == "manual" else "", "CUR_DISCLAIMER": cur if d == "disclaimer" else ""}),
             encoding="utf-8")
-    print(f"site: {out}: index, install ({len(inst)} B), manual, disclaimer, firmware/{name} ({len(raw)} B, {product}, sha256 {sha})")
+    play = f"play ({emu.stat().st_size} B of firmware)" if emu else "play (no firmware: tools/build_emu.py)"
+    print(f"site: {out}: index, install ({len(inst)} B), {play}, manual, disclaimer, firmware/{name} ({len(raw)} B, {product}, sha256 {sha})")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 5):
         sys.exit(__doc__)
     main(*sys.argv[1:])
